@@ -352,16 +352,10 @@
     [
      "LP-11",
      "Annual Support",
-     "Pemeliharaan, patching, dan helpdesk 12 bulan"
+     "Paket Maintenance Senior Engineer 4 jam/hari selama 12 bulan: pemeliharaan, patching, dan helpdesk"
     ]
    ],
-   "alokasi": {
-    "be": 0.5,
-    "di": 0.25,
-    "dv": 0.25,
-    "fe": 0.5,
-    "qa": 0.25
-   },
+   "maintenance_jam": 4,
    "annual_support": true
   }
  ],

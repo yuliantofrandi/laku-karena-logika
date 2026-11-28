@@ -13,6 +13,8 @@ Yang dihitung otomatis (dan di-assert):
   (hanya Long Term), biaya fase = tarif × orang × bulan.
 - Timeline: satuan ¼ bulan (mulai tanggal 1, 8, 16, atau 23); fase harus berurutan tanpa celah.
   "periode_teks"/"durasi_teks" per fase hanya mengubah tampilan, hitungan tetap per slot.
+- Paket Maintenance: fase "annual_support" dengan "maintenance_jam": 1–8 → satu baris Senior Engineer
+  standby N jam/hari dengan tarif MAINTENANCE (tanpa alokasi posisi, tanpa Kick-off).
 - Termin per bulan kalender (fase dengan "annual_support": true → "Maintenance n"), perjalanan dinas
   dibagi rata ke bulan tagih. Total Investasi = Kick-off + Σ fase + perjalanan = Total Pembayaran.
 Lihat assets/contoh-data.json untuk format data.
@@ -34,6 +36,10 @@ KOMPONEN = [("Development Squad", 6_800_000, 5_500_000), ("Technical Lead", 1_03
             ("AI Subscription &amp; R&amp;D", 500_000, 500_000), ("Engineering Workspace", 500_000, 500_000),
             ("Engineering Management", 2_720_000, 1_375_000)]
 ENABLEMENT = {"S": 4_620_000, "I": 3_820_000}
+# Paket Maintenance (Senior Engineer standby, per bulan) — jam kerja per hari → tarif bulanan.
+# Kuota jam diakumulasi per bulan. Sumber: slide "Pricelist - Maintenance" Venturo.
+MAINTENANCE = {1: 1_450_000, 2: 2_900_000, 3: 4_350_000, 4: 5_800_000,
+               5: 7_200_000, 6: 8_650_000, 7: 10_100_000, 8: 11_550_000}
 TRAVEL_TARIF = {"tiket": 3_500_000, "penginapan": 3_000_000, "uang_saku": 3_000_000}
 BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
 BULAN_P = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September",
@@ -73,6 +79,8 @@ def periode(s0, s1):  # slot awal s0 .. slot akhir s1 (inklusif)
     if y0 == y1: return f"{a} {BULAN[m0-1]} – {b} {BULAN[m1-1]} {y1}"
     return f"{a} {BULAN[m0-1]} {y0} – {b} {BULAN[m1-1]} {y1}"
 def per_f(f): return f.get("periode_teks") or periode(f["s0"], f["s1"])
+def tim_f(f):  # "3 orang" atau "Senior Engineer 4 jam/hari" untuk Paket Maintenance
+    return f"Senior Engineer {f['maintenance_jam']} jam/hari" if f.get("maintenance_jam") else f"{frac(f['orang'])} orang"
 def dur_f(f): return f.get("durasi_teks") or f"{frac(f['bulan'])} bulan"
 def periode_bulan(y, m):
     akhir = (dt.date(y + (m == 12), m % 12 + 1, 1) - dt.timedelta(days=1)).day
@@ -88,6 +96,11 @@ def hitung(d):
         s0 = slot_dari(f["mulai"]); n = round(f["bulan"] * 4)
         assert abs(n - f["bulan"] * 4) < 1e-9, f"durasi fase harus kelipatan ¼ bulan: {f['nama']}"
         assert slot is None or s0 == slot, f"fase {i+1} harus mulai tepat setelah fase sebelumnya"
+        if f.get("maintenance_jam"):
+            assert f.get("annual_support"), f"maintenance_jam hanya untuk fase annual_support: {f['nama']}"
+            assert f["maintenance_jam"] in MAINTENANCE, f"maintenance_jam harus 1–8: {f['nama']}"
+            assert not f.get("alokasi"), f"fase Paket Maintenance tidak memakai alokasi posisi: {f['nama']}"
+            f = dict(f, alokasi={})
         for pid in f["alokasi"]: assert pid in pos, f"posisi {pid} tidak dikenal"
         fase.append(dict(f, no=i + 1, s0=s0, s1=s0 + n - 1)); slot = s0 + n
     for p in d["posisi"]:
@@ -105,6 +118,11 @@ def hitung(d):
         p["kickoff"] = KICKOFF[g] * p["maks"] if p["skema"] == "Long Term" else 0
     for f in fase:
         f["baris"] = [(pos[pid], a, pos[pid]["tarif"] * a * f["bulan"]) for pid, a in f["alokasi"].items() if a > 0]
+        if f.get("maintenance_jam"):
+            j = f["maintenance_jam"]
+            mp = {"id": "_maint", "nama": f"Senior Engineer – Paket Maintenance {j} jam/hari", "skema": "Maintenance",
+                  "tarif": MAINTENANCE[j], "orang_txt": f"{j} jam"}
+            f["baris"] = [(mp, 1, MAINTENANCE[j] * f["bulan"])]
         f["biaya"] = sum(x[2] for x in f["baris"])
         f["orang"] = sum(x[1] for x in f["baris"])
     kick = sum(p["kickoff"] for p in d["posisi"])
@@ -168,6 +186,11 @@ SATUAN = ('<div class="unit"><b>Satuan.</b> Orang: 1 = penuh waktu (8 jam per ha
           'Engineering Kick-off.</div>')
 
 
+SATUAN_MAINT = ('<div class="unit"><b>Paket Maintenance.</b> Senior Engineer standby untuk maintenance setelah go-live '
+                'dengan kuota jam kerja per hari (1–8 jam). Kuota jam diakumulasi per bulan: pekerjaan berat boleh melebihi '
+                'jatah harian, asal total kuota bulanan tidak terlampaui.</div>')
+
+
 def penawaran(d, fase, kick, items, travel, termin, total):
     k = d["klien"]; vc = d.get("venturo_cloud")
     tahun = d["tanggal"].split()[-1]
@@ -178,7 +201,7 @@ def penawaran(d, fase, kick, items, travel, termin, total):
         f'<tr><td><span class="ph">Fase {f["no"]}</span> · <b>{e(f["nama"])}</b><ul class="sc">'
         + "".join(f"<li>{bold_prefix(x)}</li>" for x in f["lingkup"])
         + f'</ul></td><td style="white-space:nowrap">{per_f(f)}<br><span style="color:var(--subtle);font-size:8pt">'
-        + f'{dur_f(f)} · {frac(f["orang"])} orang</span></td></tr>'
+        + f'{dur_f(f)} · {tim_f(f)}</span></td></tr>'
         for f in fase)
     h += f'''<h2><i>1</i>Lingkup Pekerjaan &amp; Timeline</h2>
 <table style="break-inside:auto">
@@ -197,7 +220,7 @@ def penawaran(d, fase, kick, items, travel, termin, total):
         row(e(p["nama"]), KICKOFF[GRUP[p["level"]]], frac(p["maks"]), "–", p["kickoff"]) for p in d["posisi"] if p["kickoff"]) + "</tbody>"
     for f in fase:
         body += '<tbody style="break-inside:avoid">' + grp(f"Fase {f['no']} · {e(f['nama'])}", per_f(f)) + "".join(
-            row(st(p), p["tarif"], frac(a), frac(f["bulan"]), t) for p, a, t in f["baris"]) + "</tbody>"
+            row(st(p), p["tarif"], p.get("orang_txt") or frac(a), frac(f["bulan"]), t) for p, a, t in f["baris"]) + "</tbody>"
     if items:
         tr = d["perjalanan"]
         body += '<tbody style="break-inside:avoid">' + grp("Perjalanan Dinas", e(tr["judul"]) + "; kolom Bulan = jumlah unit") + "".join(
@@ -215,7 +238,7 @@ def penawaran(d, fase, kick, items, travel, termin, total):
   <thead><tr><th>Posisi / Item</th><th class="r">Tarif/Bulan</th><th class="c">Orang</th><th class="c">Bulan</th><th class="r">Total</th></tr></thead>
   {body}
 </table>
-{SATUAN}
+{SATUAN}{SATUAN_MAINT if any(f.get("maintenance_jam") for f in fase) else ""}
 <div class="svc">
   <h3>Sudah termasuk dalam biaya</h3>
   <ul>
@@ -336,6 +359,18 @@ def lampiran(d, fase):
 <span>✓ Benefits &amp; Allowances</span><span>✓ Employee Engagement Program</span><span>✓ Talent Development &amp; Performance Management</span></div></div>
 {SATUAN}
 '''
+    mj = [f["maintenance_jam"] for f in fase if f.get("maintenance_jam")]
+    if mj:
+        sel_td = lambda j: ' style="background:var(--t50);font-weight:700"' if j in mj else ""
+        kol = lambda js: "".join(f'<td class="c"{sel_td(j)}>{"Full-time " if j == 8 else ""}{j} jam/hari</td><td class="r"{sel_td(j)}>{rp(MAINTENANCE[j])}</td>' for j in js)
+        prow = "".join(f"<tr>{kol([j, j + 4])}</tr>" for j in (1, 2, 3, 4))
+        h += f'''<div class="keep">
+<h3 style="font-size:10.5pt;margin:5mm 0 1mm">Paket Maintenance <small style="font-weight:500;color:var(--subtle);font-size:8.5pt;margin-left:2mm">Senior Engineer standby setelah go-live, biaya per bulan</small></h3>
+<p style="margin:0 0 2mm;color:var(--muted)">Kuota jam diakumulasi per bulan. Pekerjaan berat boleh melebihi jatah harian, asal total kuota bulanan tidak terlampaui. 1–4 jam/hari untuk aplikasi yang sudah stabil; 5–8 jam/hari untuk aplikasi yang masih aktif dikembangkan. Paket yang ditawarkan ditandai.</p>
+<table class="sm"><thead><tr><th class="c">Aplikasi Sudah Stabil</th><th class="r">Biaya / Bulan</th><th class="c">Aplikasi Aktif Dikembangkan</th><th class="r">Biaya / Bulan</th></tr></thead>
+<tbody>{prow}</tbody></table>
+</div>
+'''
     kom = "".join(f'<tr><td>{e(p["nama"])}</td><td>{LABEL_LEVEL[p["level"]]} · {p["skema"]}</td><td class="c">{frac(p["maks"])}</td><td>{e(p["peran"])}</td></tr>' for p in pos)
     h += f'''<h2><i>2</i>Komposisi Tim &amp; Peran</h2>
 <table style="break-inside:auto">
@@ -346,8 +381,12 @@ def lampiran(d, fase):
     fh = "".join(f'<th class="c">F{f["no"]}</th>' for f in fase)
     mat = "".join(f'<tr><td>{e(p["nama"])}</td>' + "".join(
         f'<td class="c">{frac(f["alokasi"].get(p["id"], 0))}</td>' if f["alokasi"].get(p["id"], 0) else '<td class="c z">–</td>' for f in fase) + "</tr>" for p in pos)
+    if any(f.get("maintenance_jam") for f in fase):
+        mat += '<tr><td>Senior Engineer – Paket Maintenance (jam/hari)</td>' + "".join(
+            f'<td class="c">{f["maintenance_jam"]} jam</td>' if f.get("maintenance_jam") else '<td class="c z">–</td>' for f in fase) + "</tr>"
     mat += '<tr class="sub"><td style="text-align:left">Durasi (bulan)</td>' + "".join(f'<td class="c">{frac(f["bulan"])}</td>' for f in fase) + "</tr>"
-    mat += '<tr class="grand"><td>Total Tim (orang)</td>' + "".join(f'<td class="c">{frac(f["orang"])}</td>' for f in fase) + "</tr>"
+    mat += '<tr class="grand"><td>Total Tim (orang)</td>' + "".join(
+        f'<td class="c">{f["maintenance_jam"]} jam</td>' if f.get("maintenance_jam") else f'<td class="c">{frac(f["orang"])}</td>' for f in fase) + "</tr>"
     leg = " · ".join(f'F{f["no"]} {e(f.get("singkat", f["nama"]))}' for f in fase)
     h += f'''<div class="keep">
 <h2><i>3</i>Alokasi Tim per Fase</h2>
@@ -363,7 +402,7 @@ def lampiran(d, fase):
     for f in fase:
         rows = "".join(f'<tr><td style="white-space:nowrap"><b>{e(k)}</b></td><td><b>{e(j)}</b><span class="d">{e(r)}</span></td></tr>' for k, j, r in f.get("fitur", []))
         h += (f'<div style="margin-bottom:4mm"><h3 style="font-size:10.5pt;margin:4mm 0 1mm;break-after:avoid"><span class="ph">Fase {f["no"]}</span> · {e(f["nama"])} '
-              f'<small style="font-weight:500;color:var(--subtle);font-size:8.5pt;margin-left:2mm">{per_f(f)} · {dur_f(f)} · {frac(f["orang"])} orang</small></h3>\n'
+              f'<small style="font-weight:500;color:var(--subtle);font-size:8.5pt;margin-left:2mm">{per_f(f)} · {dur_f(f)} · {tim_f(f)}</small></h3>\n'
               f'<table class="sm" style="break-inside:auto"><thead><tr><th style="width:16mm">Kode</th><th>Fitur / Pekerjaan</th></tr></thead><tbody>{rows}</tbody></table></div>\n')
     st = [p for p in pos if p["skema"] == "Short Term"]
     st_txt = "; ".join(f'{e(p["nama"])} ({frac(p["rentang"])} bulan)' for p in st) or "tidak ada"
@@ -373,7 +412,7 @@ def lampiran(d, fase):
   <li>Komposisi dan alokasi tim disusun dari kebutuhan pada dokumen Klien dan dapat disesuaikan bersama sebelum penandatanganan.</li>
 {"  <li>Engineering Kick-off ditagih sekali untuk setiap posisi Long Term sesuai alokasi tertingginya (mis. alokasi tertinggi ½ orang = ½ × tarif Kick-off).</li>" + chr(10) if any(p["kickoff"] for p in pos) else ""}  <li>Posisi Short Term: {st_txt}.</li>
   <li>Urutan fitur dapat disesuaikan dengan prioritas Klien selama total alokasi tim pada fase tersebut tetap.</li>
-{"".join(f"  <li>{e(x)}</li>{chr(10)}" for x in d.get("asumsi", []))}</ul>
+{"  <li>Paket Maintenance: kuota jam Senior Engineer diakumulasi per bulan; pekerjaan berat boleh melebihi jatah harian, asal total kuota bulanan tidak terlampaui.</li>" + chr(10) if any(f.get("maintenance_jam") for f in fase) else ""}{"".join(f"  <li>{e(x)}</li>{chr(10)}" for x in d.get("asumsi", []))}</ul>
 </div>'''
     return dokumen(d["file"] + "-Lampiran-Rincian-Biaya", h)
 
@@ -425,7 +464,7 @@ def main():
         shutil.copytree(os.path.join(ASSETS, "fonts"), os.path.join(out, "fonts"))
     print(json.dumps({"nomor": d["nomor"], "kickoff": rp(kick), "tim": rp(sum(f["biaya"] for f in fase)),
                       "perjalanan_dinas": rp(travel), "total_investasi": rp(total_akhir),
-                      "fase": [f"F{f['no']} {f['nama']}: {periode(f['s0'], f['s1'])} · {frac(f['orang'])} orang · {rp(f['biaya'])}" for f in fase],
+                      "fase": [f"F{f['no']} {f['nama']}: {periode(f['s0'], f['s1'])} · {tim_f(f)} · {rp(f['biaya'])}" for f in fase],
                       "short_term": [f"{p['nama']} ({frac(p['rentang'])} bln)" for p in d["posisi"] if p["skema"] == "Short Term"],
                       "termin": len(termin),
                       "skema_dipaksa": [banding(p, fase) for p in d["posisi"] if p["dipaksa"]]}, ensure_ascii=False, indent=2))

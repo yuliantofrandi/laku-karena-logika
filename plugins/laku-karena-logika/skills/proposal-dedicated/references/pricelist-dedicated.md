@@ -39,6 +39,24 @@ Tanpa Engineering Kick-off; tarif bulanan sudah termasuk **Project Enablement Fe
 | Project Enablement Fee | Rp4.620.000 | Rp3.820.000 | Rp4.620.000 | Rp3.820.000 |
 | **Monthly Short Term (per orang/bulan)** | **Rp16.170.000** | **Rp13.370.000** | **Rp16.170.000** | **Rp13.370.000** |
 
+## Paket Maintenance (setelah go-live, fase Annual Support)
+
+Senior Engineer standby maintenance, biaya per bulan. Sumber: slide "Pricelist - Maintenance" Venturo.
+Kuota jam diakumulasi per bulan: pekerjaan berat boleh melebihi jatah harian, asal total kuota bulanan tidak terlampaui.
+
+| Kebutuhan | Jam / hari | Biaya / bulan |
+|---|---|---:|
+| Aplikasi sudah stabil (perbaikan bug & penyesuaian kecil, update keamanan & pemeliharaan rutin, fitur baru sesekali) | 1 jam | Rp1.450.000 |
+| | 2 jam | Rp2.900.000 |
+| | 3 jam | Rp4.350.000 |
+| | 4 jam | Rp5.800.000 |
+| Aplikasi aktif dikembangkan (fitur baru rutin, banyak pengguna & integrasi, respons cepat sepanjang hari kerja) | 5 jam | Rp7.200.000 |
+| | 6 jam | Rp8.650.000 |
+| | 7 jam | Rp10.100.000 |
+| | Full-time 8 jam | Rp11.550.000 |
+
+Tanpa Engineering Kick-off. Di data: fase `"annual_support": true` dengan `"maintenance_jam": 1–8` (tanpa `alokasi`).
+
 ## Aturan
 
 - **Long Term vs Short Term**: rentang keterlibatan dihitung dari awal fase pertama sampai akhir fase terakhir posisi itu terlibat. Kurang dari 2 bulan → Short Term; 2 bulan atau lebih → Long Term.
