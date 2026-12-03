@@ -318,10 +318,161 @@ def penawaran(d, fase, kick, items, travel, termin, total):
     return dokumen(d["file"], h), total_akhir
 
 
+# ---------- Diagram alur sistem (Lampiran bagian 1; sama dengan proposal-managed) ----------
+WARNA = dict(teal="#259ead", t7="#1b7a86", t8="#176a74", t50="#eaf6f7", ink="#1f2a2e", muted="#58585a",
+             border="#c9d8da", s2="#f4f7f6", amber="#b8741a", amber_bg="#fdf5ea", amber_bd="#e2b46c")
+
+
+def bungkus(teks, maks):
+    """Pecah teks menjadi baris ≤ maks karakter (per kata)."""
+    baris, cur = [], ""
+    for w in str(teks).split():
+        if cur and len(cur) + 1 + len(w) > maks:
+            baris.append(cur); cur = w
+        else:
+            cur = (cur + " " + w).strip()
+    return baris + ([cur] if cur else [])
+
+
+def alur_svg(a):
+    """SVG alur sistem: lajur (kolom) per aktor/sistem, langkah bernomor berurutan dengan panah,
+    lajur eksternal bergaris putus oranye, sumber data di bawah, dan catatan gelap di akhir."""
+    C = WARNA; W = 1000; GAP = 14; PAD = 16; HEAD = 54; ROWGAP = 34
+    lajur = a["lajur"]; ids = [l["id"] for l in lajur]
+    assert 2 <= len(lajur) <= 4, "alur: 2–4 lajur"
+    bobot = [l.get("lebar", 0.8 if l.get("eksternal") else 1) for l in lajur]
+    tot = sum(bobot); lebar_total = W - GAP * (len(lajur) - 1)
+    x0, xs = 0, []
+    for b in bobot:
+        w = lebar_total * b / tot; xs.append((x0, w)); x0 += w + GAP
+    langkah = a["langkah"]
+    # baris: default berurutan; `"baris_sama": true` → satu baris dengan langkah sebelumnya
+    r = -1
+    for i, st in enumerate(langkah):
+        assert st["lajur"] in ids, f"alur: lajur tidak dikenal '{st['lajur']}'"
+        r = r if (st.get("baris_sama") and i) else r + 1
+        st["_r"] = r
+    nrow = r + 1
+    # ukuran kotak per baris
+    def isi(st):
+        x, w = xs[ids.index(st["lajur"])]
+        bw = w - 2 * PAD
+        jt = bungkus(f'{st["_no"]}. {st["judul"]}', int(bw / 9.2))
+        kt = bungkus(st.get("ket", ""), int(bw / 6.9)) if st.get("ket") else []
+        return x + PAD, bw, jt, kt
+    for i, st in enumerate(langkah):
+        st["_no"] = i + 1
+        st["_x"], st["_w"], st["_jt"], st["_kt"] = isi(st)
+    tinggi = [0] * nrow
+    for st in langkah:
+        tinggi[st["_r"]] = max(tinggi[st["_r"]], 20 + 20 * len(st["_jt"]) + 16 * len(st["_kt"]) + 8)
+    ytop = [HEAD + 8]
+    for rr in range(1, nrow):
+        ytop.append(ytop[-1] + tinggi[rr - 1] + ROWGAP)
+    lane_bot = ytop[-1] + tinggi[-1] + 16
+    o = []
+    # lajur
+    for (x, w), l in zip(xs, lajur):
+        if l.get("eksternal"):
+            o.append(f'<rect x="{x:.0f}" y="0" width="{w:.0f}" height="{lane_bot}" rx="14" fill="{C["amber_bg"]}" stroke="{C["amber_bd"]}" stroke-dasharray="7 6" stroke-width="1.5"/>')
+            hc, sc = C["amber"], C["amber"]
+        else:
+            o.append(f'<rect x="{x:.0f}" y="0" width="{w:.0f}" height="{lane_bot}" rx="14" fill="{C["t50"] if l.get("sistem") else C["s2"]}"/>')
+            hc, sc = C["t7"], C["muted"]
+        cx = x + w / 2
+        o.append(f'<text x="{cx:.0f}" y="25" text-anchor="middle" font-size="14" font-weight="700" letter-spacing="2" fill="{hc}">{e(l["nama"]).upper()}</text>')
+        if l.get("ket"):
+            o.append(f'<text x="{cx:.0f}" y="43" text-anchor="middle" font-size="11.5" fill="{sc}">{e(l["ket"])}</text>')
+    # panah antar langkah berurutan
+    def kotak(st):
+        y = ytop[st["_r"]]; return st["_x"], y, st["_w"], tinggi[st["_r"]]
+    def bebas(lj, r1, r2):  # tidak ada kotak di lajur lj pada baris di antara r1 dan r2 (eksklusif)
+        return not any(s["lajur"] == lj and min(r1, r2) < s["_r"] < max(r1, r2) for s in langkah)
+    def panah(d_, warna, putus=False, label=None, lx=0, ly=0):
+        da = ' stroke-dasharray="6 5"' if putus else ""
+        mk = "aa" if warna == C["amber"] else "at"
+        o.append(f'<path d="{d_}" fill="none" stroke="{warna}" stroke-width="2.2"{da} marker-end="url(#{mk})"/>')
+        if label:
+            o.append(f'<text x="{lx:.0f}" y="{ly:.0f}" font-size="11.5" fill="{C["t7"]}">{e(label)}</text>')
+    for a_, b_ in zip(langkah, langkah[1:]):
+        ax, ay, aw, ah = kotak(a_); bx, by, bw, bh = kotak(b_)
+        eks = any(l["id"] in (a_["lajur"], b_["lajur"]) and l.get("eksternal") for l in lajur)
+        warna = C["amber"] if eks else C["t7"]; lab = b_.get("label")
+        if a_["_r"] == b_["_r"]:
+            y = ay + ah / 2
+            celah = abs(bx - (ax + aw)) if bx > ax else abs(ax - (bx + bw))
+            lab = lab if lab and len(lab) * 6.6 < celah - 6 else None
+            if bx > ax:
+                panah(f"M{ax + aw:.0f},{y:.0f} H{bx - 2:.0f}", warna, label=lab, lx=ax + aw + 3, ly=y - 7)
+            else:
+                panah(f"M{ax:.0f},{y:.0f} H{bx + bw + 2:.0f}", warna, label=lab, lx=bx + bw + 3, ly=y - 7)
+        elif a_["lajur"] == b_["lajur"]:
+            cx = ax + aw / 2
+            panah(f"M{cx:.0f},{ay + ah:.0f} V{by - 2:.0f}", warna, label=lab, lx=cx + 8, ly=(ay + ah + by) / 2 + 4)
+        else:
+            sx = ax + aw / 2; tx = bx + bw / 2
+            naik = b_["_r"] < a_["_r"]
+            if naik:   # kembali ke atas: keluar dari sisi kotak, naik di celah lajur
+                sisi = ax if tx < sx else ax + aw
+                gx = sisi - PAD / 2 - GAP / 2 if tx < sx else sisi + PAD / 2 + GAP / 2
+                ty = by + bh / 2
+                ex = bx + bw + 4 if tx < sx else bx - 4
+                panah(f"M{sisi:.0f},{ay + ah / 2:.0f} H{gx:.0f} V{ty:.0f} H{ex:.0f}", warna, putus=True, label=lab, lx=gx + 6, ly=(ay + ty) / 2)
+            else:
+                ya = ay + ah + ROWGAP / 2; yb = by - ROWGAP / 2
+                yt = ya if bebas(b_["lajur"], a_["_r"], b_["_r"]) or not bebas(a_["lajur"], a_["_r"], b_["_r"]) else yb
+                panah(f"M{sx:.0f},{ay + ah:.0f} V{yt:.0f} H{tx:.0f} V{by - 2:.0f}", warna, label=lab, lx=min(sx, tx) + 8, ly=yt - 6)
+    # kotak langkah
+    for st in langkah:
+        x, y, w, h = kotak(st)
+        eks = next(l for l in lajur if l["id"] == st["lajur"]).get("eksternal")
+        if st.get("utama"):
+            fill, bd, tc, kc = C["teal"], C["teal"], "#fff", "#eafafc"
+        else:
+            fill, bd, tc, kc = "#fff", (C["amber_bd"] if eks else C["teal"]), C["ink"], C["muted"]
+        o.append(f'<rect x="{x:.0f}" y="{y:.0f}" width="{w:.0f}" height="{h:.0f}" rx="10" fill="{fill}" stroke="{bd}" stroke-width="2"/>')
+        isi_h = 20 * len(st["_jt"]) + 16 * len(st["_kt"])
+        yy = y + (h - isi_h) / 2 + 14
+        for t in st["_jt"]:
+            o.append(f'<text x="{x + w / 2:.0f}" y="{yy:.0f}" text-anchor="middle" font-size="15" font-weight="700" fill="{tc}">{e(t)}</text>'); yy += 20
+        yy += 2
+        for t in st["_kt"]:
+            o.append(f'<text x="{x + w / 2:.0f}" y="{yy:.0f}" text-anchor="middle" font-size="12" fill="{kc}">{e(t)}</text>'); yy += 16
+    H = lane_bot
+    # sumber data
+    sumber = a.get("sumber") or []
+    if sumber:
+        y0 = H + 14; bh = 62; n = len(sumber)
+        o.append(f'<rect x="0" y="{y0}" width="{W}" height="{bh + 28}" rx="14" fill="{C["s2"]}" stroke="#a9b5b7" stroke-dasharray="6 5" stroke-width="1.3"/>')
+        o.append(f'<text x="22" y="{y0 + 30}" font-size="13" font-weight="700" letter-spacing="2" fill="{C["muted"]}">{e(a.get("sumber_judul", "Sumber data")).upper()}</text>')
+        bw = min(300, (W - 200 - 24 * (n - 1)) / n); gx = 190 + ((W - 210) - (bw * n + 24 * (n - 1))) / 2
+        for i, sb in enumerate(sumber):
+            x = gx + i * (bw + 24); y = y0 + 14
+            o.append(f'<rect x="{x:.0f}" y="{y}" width="{bw:.0f}" height="{bh}" rx="10" fill="#fff" stroke="#6b7072" stroke-width="1.8"/>')
+            o.append(f'<text x="{x + bw / 2:.0f}" y="{y + 26}" text-anchor="middle" font-size="14" font-weight="700" fill="{C["ink"]}">{e(sb["nama"])}</text>')
+            if sb.get("ket"):
+                o.append(f'<text x="{x + bw / 2:.0f}" y="{y + 46}" text-anchor="middle" font-size="12" fill="{C["muted"]}">{e(sb["ket"])}</text>')
+        H = y0 + bh + 28
+    # catatan
+    if a.get("catatan"):
+        bar = bungkus(a["catatan"], 128); y0 = H + 14
+        blok = 19 * (len(bar) - 1) + 13          # tinggi teks: jarak baris + tinggi huruf (font 13)
+        hh = blok + 2 * 16                        # padding atas = bawah
+        o.append(f'<rect x="0" y="{y0}" width="{W}" height="{hh}" rx="12" fill="{C["ink"]}"/>')
+        for i, t in enumerate(bar):               # baseline = atas blok + tinggi huruf kapital (≈ 0,72 × 13)
+            o.append(f'<text x="24" y="{y0 + 16 + 9.5 + 19 * i:.1f}" font-size="13" fill="#fff">{e(t)}</text>')
+        H = y0 + hh
+    defs = "<defs>" + "".join(f'<marker id="{i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.2" markerHeight="4.2" markerUnits="strokeWidth" orient="auto">'
+                              f'<path d="M0,0 L10,5 L0,10 z" fill="{c}"/></marker>' for i, c in (("at", C["t7"]), ("aa", C["amber"]))) + "</defs>"
+    # tinggi maks agar muat di halaman 1 setelah hero; alur panjang diperkecil proporsional
+    return (f'<svg viewBox="-2 -2 {W + 4} {H + 4}" width="100%" style="display:block;max-height:{a.get("tinggi_maks_mm", 148)}mm" xmlns="http://www.w3.org/2000/svg" font-family="M, sans-serif">'
+            + defs + "".join(o) + "</svg>")
+
+
 def lampiran(d, fase):
     pos = d["posisi"]
     h = hero(d, "Lampiran Penawaran Layanan", "Rincian Biaya &amp; Rencana Kerja", "Lampiran")
-    h += f'  <p class="intro">Lampiran ini merinci komponen biaya setiap posisi, alokasi tim pada setiap fase, serta fitur dan pekerjaan yang ditargetkan pada setiap fase{e(d.get("lampiran_intro_tambahan", ""))}.</p>\n</section>\n'
+    h += f'  <p class="intro">Lampiran ini menggambarkan alur sistem yang akan dibangun, lalu merinci komponen biaya setiap posisi, alokasi tim pada setiap fase, serta fitur dan pekerjaan yang ditargetkan pada setiap fase{e(d.get("lampiran_intro_tambahan", ""))}.</p>\n</section>\n'
     grup = [g for g in ("S", "I") if d.get("tampilkan_semua_tarif", True) or any(GRUP[p["level"]] == g for p in pos)]
     nama_g = {"S": ("Senior Level", "Senior Engineer · AI Engineer · DevOps"), "I": ("Intermediate Level", "Intermediate Engineer · UI/UX · BA · QA")}
     th1 = "".join(f'<th class="c" colspan="2" style="white-space:nowrap;font-size:8pt;vertical-align:bottom;padding-bottom:1.2mm"><span style="display:block;font-weight:500;letter-spacing:.06em;text-transform:uppercase;font-size:7.5pt">{nama_g[g][0]}</span>{nama_g[g][1]}</th>' for g in grup)
@@ -341,7 +492,11 @@ def lampiran(d, fase):
             + "".join(baris(n, lambda g, s=s, i=i: f'<td class="r">{rp(s if g == "S" else i)}</td>' * 2) for n, s, i in KOMPONEN)
             + baris("Project Enablement Fee", lambda g: f'<td class="r z">–</td><td class="r">{rp(ENABLEMENT[g])}</td>')
             + '<tr class="grand"><td>Total per Talent / Bulan</td>' + "".join(f'<td class="r" style="{TOT}">{rp(TARIF[(g, "Long Term")])}</td><td class="r" style="{TOT}">{rp(TARIF[(g, "Short Term")])}</td>' for g in grup) + "</tr>")
-    h += f'''<h2><i>1</i>Komponen Biaya per Orang</h2>
+    al = d["alur"]
+    h += (f'<div class="keep"><h2><i>1</i>{e(al.get("judul", "Alur Sistem"))}</h2>\n'
+          + (f'<p style="margin:0 0 3mm;color:var(--muted)">{e(al["pengantar"])}</p>\n' if al.get("pengantar") else "")
+          + alur_svg(al) + "</div>\n")
+    h += f'''<h2 style="break-before:page;margin-top:2mm"><i>2</i>Komponen Biaya per Orang</h2>
 <p style="margin:0 0 2mm;color:var(--muted)">Harga per talent, sudah termasuk seluruh biaya ketenagakerjaan. Long Term lebih hemat, Short Term lebih fleksibel.</p>
 <style>
 .rate thead tr:first-child th:not(:first-child),.rate thead tr:nth-child(2) th:nth-child(odd){{border-left:.3mm solid rgba(255,255,255,.45)}}
@@ -372,7 +527,7 @@ def lampiran(d, fase):
 </div>
 '''
     kom = "".join(f'<tr><td>{e(p["nama"])}</td><td>{LABEL_LEVEL[p["level"]]} · {p["skema"]}</td><td class="c">{frac(p["maks"])}</td><td>{e(p["peran"])}</td></tr>' for p in pos)
-    h += f'''<h2><i>2</i>Komposisi Tim &amp; Peran</h2>
+    h += f'''<h2><i>3</i>Komposisi Tim &amp; Peran</h2>
 <table style="break-inside:auto">
   <thead><tr><th>Posisi</th><th>Level &amp; Skema</th><th class="c">Alokasi Maks.</th><th>Peran</th></tr></thead>
   <tbody>{kom}</tbody>
@@ -389,7 +544,7 @@ def lampiran(d, fase):
         f'<td class="c">{f["maintenance_jam"]} jam</td>' if f.get("maintenance_jam") else f'<td class="c">{frac(f["orang"])}</td>' for f in fase) + "</tr>"
     leg = " · ".join(f'F{f["no"]} {e(f.get("singkat", f["nama"]))}' for f in fase)
     h += f'''<div class="keep">
-<h2><i>3</i>Alokasi Tim per Fase</h2>
+<h2><i>4</i>Alokasi Tim per Fase</h2>
 <table class="sm">
   <thead><tr><th>Posisi (orang)</th>{fh}</tr></thead>
   <tbody>{mat}</tbody>
@@ -398,7 +553,7 @@ def lampiran(d, fase):
 </div>
 '''
     pb = d.get("rencana_halaman_baru", len(pos) >= 6 or len(fase) >= 7)
-    h += f'<h2 style="{"break-before:page" if pb else "break-after:avoid"}"><i>4</i>Rencana Kerja &amp; Fitur per Fase</h2>\n<p style="margin:0 0 2mm;color:var(--muted)">{e(d.get("catatan_kode", "Kode F dan NF mengikuti dokumen kebutuhan Klien; LP merujuk butir Lingkup Pekerjaan."))}</p>\n'
+    h += f'<h2 style="{"break-before:page" if pb else "break-after:avoid"}"><i>5</i>Rencana Kerja &amp; Fitur per Fase</h2>\n<p style="margin:0 0 2mm;color:var(--muted)">{e(d.get("catatan_kode", "Kode F dan NF mengikuti dokumen kebutuhan Klien; LP merujuk butir Lingkup Pekerjaan."))}</p>\n'
     for f in fase:
         rows = "".join(f'<tr><td style="white-space:nowrap"><b>{e(k)}</b></td><td><b>{e(j)}</b><span class="d">{e(r)}</span></td></tr>' for k, j, r in f.get("fitur", []))
         h += (f'<div style="margin-bottom:4mm"><h3 style="font-size:10.5pt;margin:4mm 0 1mm;break-after:avoid"><span class="ph">Fase {f["no"]}</span> · {e(f["nama"])} '
@@ -407,7 +562,7 @@ def lampiran(d, fase):
     st = [p for p in pos if p["skema"] == "Short Term"]
     st_txt = "; ".join(f'{e(p["nama"])} ({frac(p["rentang"])} bulan)' for p in st) or "tidak ada"
     h += f'''<div class="keep">
-<h2><i>5</i>Asumsi &amp; Catatan</h2>
+<h2><i>6</i>Asumsi &amp; Catatan</h2>
 <ul>
   <li>Komposisi dan alokasi tim disusun dari kebutuhan pada dokumen Klien dan dapat disesuaikan bersama sebelum penandatanganan.</li>
 {"  <li>Engineering Kick-off ditagih sekali untuk setiap posisi Long Term sesuai alokasi tertingginya (mis. alokasi tertinggi ½ orang = ½ × tarif Kick-off).</li>" + chr(10) if any(p["kickoff"] for p in pos) else ""}  <li>Posisi Short Term: {st_txt}.</li>
@@ -449,6 +604,7 @@ def banding(p, fase):
 def main():
     data, out = sys.argv[1], sys.argv[2]
     d = json.load(open(data))
+    assert d.get("alur", {}).get("langkah"), "isi `alur` (lajur + langkah) untuk diagram Alur Sistem di Lampiran"
     os.makedirs(out, exist_ok=True)
     fase, kick, items, travel, termin, total = hitung(d)
     p, total_akhir = penawaran(d, fase, kick, items, travel, termin, total)
