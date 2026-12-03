@@ -27,6 +27,17 @@ Sumber: deck "VENTURO - Website Package - 2026" dan catatan keputusan pemilik. H
 - **Toko Online Pro** — order, bayar, kirim otomatis: semua fitur Toko Katalog · keranjang, checkout & payment gateway (VA, QRIS, e-wallet) · ongkir otomatis & laporan penjualan.
 - **Custom** — booking, membership, marketplace, integrasi ERP/sistem internal, atau klien yang ingin jual putus / hosting sendiri penuh.
 
+## Jasa Google Ads + CRM
+Sumber: slide "Jasa Google Ads + CRM — Iklan Google jadi penjualan". Biaya = jasa pengelolaan per bulan; **budget iklan dibayar Klien langsung ke Google** (tidak lewat tagihan Venturo). **Semua paket dapat gratis kredit iklan Google Rp3 jt** (mengikuti S&K promo Google Ads).
+
+| Kode data | Paket | Biaya / bulan | Budget iklan | Isi |
+|---|---|---|---|---|
+| `starter` | Starter — mulai beriklan untuk 1 produk | Rp1,5 jt | s.d. Rp5 jt/bln | Kampanye Search tanpa batas · optimasi mingguan · laporan bulanan (klik, lead, biaya per lead) · cek laporan real-time |
+| `growth` | Growth — skala iklan untuk bisnis berkembang (**rekomendasi**) | Rp2,5 jt | s.d. Rp10 jt/bln | Kampanye Search tanpa batas untuk beberapa produk/area · meeting review bulanan · optimasi mingguan & laporan bulanan · cek laporan real-time |
+| `pro` | Pro — untuk budget iklan besar | Rp4 jt | s.d. Rp25 jt/bln | Kampanye Search + YouTube/PMax tanpa batas · A/B test iklan & optimasi mingguan · laporan 2 mingguan · laporan real-time kapan saja |
+
+**Layanan tambahan:** setup awal **Rp3 jt** (sekali bayar) · add-on **CRM Venturo + AI Agent +Rp750 rb/bln**.
+
 ## Fitur admin dashboard (CMS) per paket
 - **Semua paket:** ubah teks & gambar tiap halaman · kontak, alamat, jam operasional, WhatsApp & media sosial · pustaka media 5 GB · SEO per halaman (judul, deskripsi, gambar saat dibagikan) · akun admin.
 - **Company Profile:** + kelola layanan & portfolio.

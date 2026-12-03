@@ -17,6 +17,7 @@
   "diskon_perpanjangan": null,
   "bayar_lunas": false,
   "punya_domain_hosting": false,
+  "google_ads": null,
   "batasan": [],
   "cek_tidak_boleh_ada": [
     "Pimpinan"

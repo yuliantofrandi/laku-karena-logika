@@ -12,6 +12,8 @@ Yang dihitung otomatis (dan di-assert):
   (= perpanjangan); Total Investasi = harga paket.
 - Pembayaran 50% Down Payment saat tanda tangan + 50% pelunasan sebelum go-live; Total = Σ termin.
 - Diskon (hanya bila pemilik/CEO menyebutnya) maksimal 10% dan wajib punya imbalan.
+- Jasa Google Ads + CRM (opsional, "google_ads": {"paket": "starter|growth|pro", "crm": bool}): setup awal masuk
+  Total Investasi; biaya paket bulanan + add-on CRM tampil di tabel Layanan Berlangganan Bulanan (di luar Total).
 Lihat assets/contoh-data.json untuk format data.
 """
 import html, json, os, re, shutil, sys
@@ -39,6 +41,23 @@ PAKET = {
                             isi=["Semua fitur Toko Katalog (termasuk desain custom &amp; artikel)",
                                  "Keranjang, checkout &amp; payment gateway (VA, QRIS, e-wallet)", "Ongkir otomatis &amp; laporan penjualan"]),
 }
+# Jasa Google Ads + CRM (references/paket-website.md, slide "Jasa Google Ads + CRM"). Biaya = jasa pengelolaan per
+# bulan; budget iklan dibayar Klien langsung ke Google, maksimal sesuai paket.
+ADS = {
+    "starter": dict(nama="Starter", tagline="Mulai beriklan untuk 1 produk", harga=1_500_000, budget=5_000_000,
+                    isi=["Kampanye Search tanpa batas", "Optimasi mingguan", "Laporan bulanan (klik, lead, biaya per lead)",
+                         "Cek laporan real-time"]),
+    "growth": dict(nama="Growth", tagline="Skala iklan untuk bisnis berkembang", harga=2_500_000, budget=10_000_000,
+                   isi=["Kampanye Search tanpa batas untuk beberapa produk/area", "Meeting review bulanan",
+                        "Optimasi mingguan &amp; laporan bulanan", "Cek laporan real-time"]),
+    "pro": dict(nama="Pro", tagline="Untuk budget iklan besar", harga=4_000_000, budget=25_000_000,
+                isi=["Kampanye Search + YouTube/PMax tanpa batas", "A/B test iklan &amp; optimasi mingguan",
+                     "Laporan 2 mingguan", "Laporan real-time yang bisa dicek kapan saja"]),
+}
+ADS_SETUP = 3_000_000          # sekali bayar
+ADS_CRM = 750_000              # add-on CRM Venturo + AI Agent, per bulan
+ADS_KREDIT = 3_000_000         # gratis kredit iklan Google untuk semua paket
+
 # Fitur admin dashboard (CMS) per paket — tampil di Lingkup Layanan bersama ketentuan kepemilikan.
 CMS_DASAR = ["Mengubah teks dan gambar di setiap halaman secara mandiri, tanpa bantuan programmer",
              "Mengelola informasi kontak, alamat, jam operasional, serta tautan WhatsApp dan media sosial",
@@ -94,6 +113,11 @@ def hitung(d):
     items = [(f'Pembuatan Website — Paket {p["nama"]}', "Desain custom, development, uji coba, dan go-live", f'{p["hari"]} hari kerja', p["harga"] - p["perpanjangan"]),
              ("Hosting, Domain &amp; CMS — Tahun ke-1", f'Hosting, domain, SSL, storage 5 GB, update sistem, backup, support, dan CMS; '
               f'mulai tahun ke-2 diperpanjang {rp(p["perpanjangan"])}/tahun', "1 tahun sejak go-live", p["perpanjangan"])]
+    ga = d.get("google_ads")
+    if ga:
+        assert ga["paket"] in ADS, f"paket Google Ads tidak dikenal: {ga['paket']} (starter/growth/pro)"
+        items.append(("Setup Awal Google Ads", "Penyiapan awal kampanye iklan Google; sekali bayar",
+                      "Sebelum iklan aktif", ADS_SETUP))
     items += [(e(a["nama"]), e(a.get("keterangan", "")), e(a.get("waktu", "–")), a["harga"]) for a in d.get("addon", [])]
     subtotal = sum(x[3] for x in items)
     dis = d.get("diskon")
@@ -109,6 +133,21 @@ def hitung(d):
                   ("Uji coba disetujui Klien", "Pelunasan 50%", "Sebelum go-live", total - dp)]
     assert abs(sum(t[3] for t in termin) - total) < 1, "Σ termin ≠ Total"
     return p, items, subtotal, total, termin
+
+
+def langganan(d):
+    """Tabel Layanan Berlangganan Bulanan (di luar Total Investasi) untuk Jasa Google Ads + add-on CRM."""
+    ga = d.get("google_ads")
+    if not ga: return ""
+    a = ADS[ga["paket"]]
+    rows = [(f'Jasa Google Ads — Paket {a["nama"]}', f'Pengelolaan iklan dengan budget hingga {jt(a["budget"])}/bulan (budget iklan dibayar terpisah ke Google)', a["harga"])]
+    if ga.get("crm"):
+        rows.append(("Add-on CRM Venturo + AI Agent", "Kelola lead dari iklan dan WhatsApp dalam satu dashboard", ADS_CRM))
+    tr = "".join(f'<tr><td><b style="font-weight:600">{n}</b><span class="d">{k}</span></td><td style="white-space:nowrap">Mulai iklan aktif<br>per bulan</td><td class="r">{rp(v)}<br><span style="color:var(--subtle);font-size:8pt">/bulan</span></td></tr>' for n, k, v in rows)
+    tot = sum(r[2] for r in rows)
+    tr += f'<tr class="sub"><td colspan="2">Total per bulan</td><td class="r">{rp(tot)}</td></tr>' if len(rows) > 1 else ""
+    return (f'<div class="keep"><h3 style="font-size:10.5pt;margin:5mm 0 2mm">Layanan Berlangganan Bulanan <small style="font-weight:500;color:var(--subtle);font-size:8.5pt;margin-left:2mm">Di luar Total Investasi</small></h3>\n'
+            f'<table class="cost"><thead><tr><th>Layanan</th><th>Periode</th><th class="r">Harga</th></tr></thead><tbody>{tr}</tbody></table></div>\n')
 
 
 def penawaran(d):
@@ -139,6 +178,15 @@ def penawaran(d):
     h += box("Pembuatan Website", f'Paket {p["nama"]}', buat)
     h += box("Admin Dashboard (CMS)", "Layanan berlangganan, kelola konten secara mandiri", cms)
     h += box("Hosting, Domain &amp; Support", "Tahun ke-1 sudah termasuk, diperpanjang setiap tahun", host)
+    ga = d.get("google_ads")
+    if ga:
+        a = ADS[ga["paket"]]
+        isi = [f'Budget iklan hingga {jt(a["budget"])}/bulan, dibayar Klien langsung ke Google'] + a["isi"] + [
+            f'Gratis kredit iklan Google {jt(ADS_KREDIT)}, mengikuti syarat &amp; ketentuan promo Google Ads',
+            f"Setup awal kampanye {jt(ADS_SETUP)} (sekali bayar, masuk Total Investasi)"]
+        if ga.get("crm"):
+            isi.append("Add-on CRM Venturo + AI Agent: lead dari iklan dan WhatsApp tercatat dan ditindaklanjuti dalam satu dashboard")
+        h += box("Jasa Google Ads", f'Paket {a["nama"]} · {a["tagline"]}', isi)
     if d.get("nilai_tambah"):
         h += box("Nilai Tambah", "Tanpa biaya tambahan", [e(x) for x in d["nilai_tambah"]])
     # 2. Rincian Biaya & 3. Pembayaran
@@ -159,6 +207,7 @@ def penawaran(d):
 <ul style="margin-top:3mm">
   <li>{perp}</li>
 </ul></div>
+{langganan(d)}
 <div class="keep"><h2><i>3</i>Pembayaran</h2>
 <ul style="margin:0 0 3mm">
   <li>Seluruh harga bersifat nett. Venturo belum berstatus Pengusaha Kena Pajak (PKP), sehingga tidak memungut PPN. PPh 23 ditanggung Klien.</li>
@@ -166,7 +215,7 @@ def penawaran(d):
   <li>Waktu pengerjaan dihitung sejak {"pembayaran" if d.get("bayar_lunas") else "Down Payment"} diterima dan materi konten dari Klien (logo, foto, dan informasi bisnis) lengkap; website go-live setelah {"pembayaran" if d.get("bayar_lunas") else "pelunasan"} diterima.</li>
   <li>Apabila Klien tidak melakukan pembayaran sesuai jadwal, maka seluruh aktivitas layanan berhak dihentikan sementara.</li>
   <li>Perpanjangan tahunan ditagihkan 30 (tiga puluh) hari sebelum tanggal jatuh tempo mulai tahun ke-2 dan berlanjut setiap tahun hingga Klien menghentikannya dengan pemberitahuan tertulis sebelum tanggal jatuh tempo.</li>
-</ul>
+{"  <li>Layanan berlangganan bulanan (Jasa Google Ads" + (" dan add-on CRM" if d["google_ads"].get("crm") else "") + ") ditagihkan setiap bulan mulai iklan aktif dan berlanjut hingga salah satu pihak menghentikannya dengan pemberitahuan tertulis 30 (tiga puluh) hari sebelumnya. Budget iklan dibayarkan Klien langsung ke Google dan tidak termasuk dalam tagihan Venturo.</li>" + chr(10) if d.get("google_ads") else ""}</ul>
 <div class="bank"><span>Rekening pembayaran</span><span><b>BCA 3680332222</b> a.n. PT Venturo Pro Indonesia</span></div>
 <table class="cost">
   <thead><tr><th>Periode Kerja</th><th>Termin</th><th>Tgl Invoice</th><th class="r">Nominal</th></tr></thead>
@@ -178,6 +227,10 @@ def penawaran(d):
            "Akomodasi dan transportasi untuk meeting di luar Malang",
            f'Halaman atau fitur di luar isi Paket {p["nama"]}, yang akan diajukan dalam penawaran terpisah setelah disetujui Klien',
            "Penambahan kapasitas penyimpanan di atas 5 GB sesuai ketentuan dalam Service Agreement"] + list(d.get("batasan", []))
+    if d.get("google_ads"):
+        a = ADS[d["google_ads"]["paket"]]
+        bat += ["Budget iklan (biaya klik dan tayang) yang dibayarkan Klien langsung ke Google",
+                f'Pengelolaan budget iklan di atas {jt(a["budget"])}/bulan, yang memerlukan peningkatan paket Google Ads']
     h += ('<div class="keep">\n<h2><i>4</i>Batasan dan Pengecualian</h2>\n<p style="margin:0 0 2mm">Harga yang tercantum belum termasuk:</p>\n<ul>\n'
           + "".join(f"  <li>{x}</li>\n" for x in bat) + "</ul>\n</div>\n")
     # 6. Persetujuan
@@ -237,7 +290,9 @@ def main():
     pk = PAKET[d["paket"]]
     print(json.dumps({"nomor": d["nomor"], "paket": pk["nama"], "harga_paket": rp(pk["harga"]),
                       "total_investasi": rp(total), "perpanjangan_tahun_2": rp(pk["perpanjangan"]) + "/tahun",
-                      "waktu_kerja": f'{pk["hari"]} hari kerja', "termin": [f"{b}: {rp(n)}" for _, b, _, n in hitung(d)[4]]},
+                      "waktu_kerja": f'{pk["hari"]} hari kerja',
+                      "google_ads": (f'Paket {ADS[d["google_ads"]["paket"]]["nama"]} {rp(ADS[d["google_ads"]["paket"]]["harga"])}/bulan'
+                                     + (f' + CRM {rp(ADS_CRM)}/bulan' if d["google_ads"].get("crm") else "") + f' · setup {rp(ADS_SETUP)}') if d.get("google_ads") else None, "termin": [f"{b}: {rp(n)}" for _, b, _, n in hitung(d)[4]]},
                      ensure_ascii=False, indent=2))
 
 
