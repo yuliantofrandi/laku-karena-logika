@@ -75,6 +75,9 @@ Turunan `proposal-managed` untuk model **Dedicated Team (man power based)**: men
 
 > **Catatan lingkungan (proposal-dedicated):** Python **Playwright** + Chromium dan `pdftoppm` (poppler); jalankan skrip tanpa flag `-I`.
 
+### `proposal-dedicated-project`
+Turunan `proposal-dedicated` untuk model **Dedicated Project** (sedang dimodifikasi). Struktur awal sama: penawaran per fase, Lampiran Rincian Biaya & Rencana Kerja dengan diagram Alur Sistem, dan Service Agreement. Dipakai hanya bila disebut namanya; penawaran Dedicated Team biasa tetap `proposal-dedicated`.
+
 ### `proposal-onsite`
 Penawaran **Onsite Engineer** Venturo: programmer ditempatkan dan bekerja di kantor klien, sedangkan rekrutmen, payroll, monitoring harian, pelatihan, dan penggantian talent dikelola Venturo. Tarif per talent per bulan dihitung transparan dari komponen biaya (gaji, BPJS, THR, kompensasi PKWT, AI Engineering Platform, laptop, training; preset Jakarta/Surabaya/Malang) + management fee 15% / 12,5% / 10% sesuai durasi kontrak (3–5 / 6–11 / ≥ 12 bulan), ditambah Engineering Kick-off 1× tarif bulanan sebagai DP dan Venturo Cloud opsional. Generator `scripts/build.py` membangun 2 dokumen dari satu file data: **Penawaran Onsite Engineer** (Lingkup Layanan, Rincian Biaya, Pembayaran dengan invoice bulanan, Batasan, Persetujuan) + **Service Agreement Onsite Engineer** 18 pasal (jam kerja & lembur, penggantian talent, hubungan ketenagakerjaan, perekrutan, kerahasiaan, HKI).
 
@@ -112,6 +115,7 @@ Membangun dan merawat **website lini bisnis jasa software** (software house, IT 
 /article-portfolio
 /proposal-managed
 /proposal-dedicated
+/proposal-dedicated-project
 /proposal-website
 /proposal-onsite
 /proposal-upload

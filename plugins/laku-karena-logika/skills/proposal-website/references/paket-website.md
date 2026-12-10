@@ -51,7 +51,7 @@ Desain responsive · Keamanan SSL · SEO-ready & cepat (SEO on-page, loading di 
 **Perpanjangan tahunan mencakup** (tahun pertama sudah termasuk harga paket): hosting, domain, SSL & storage 5 GB · update sistem, backup & support · CMS berlangganan, selalu ter-update.
 
 - **Kepemilikan:** CMS adalah platform milik Venturo. Domain atas nama Anda, konten bisa diekspor.
-- **Di luar paket:** payment gateway, ongkir & akomodasi meeting luar Malang.
+- **Di luar paket:** payment gateway, ongkir, akomodasi meeting luar Malang, serta **tambahan storage Rp5.000/GB/bulan** menggunakan Cloudflare (di atas storage 5 GB paket, bila klien membutuhkan).
 - **Sudah punya domain & hosting?** Domain tetap dipakai. Tampilan website bisa di hosting klien, CMS tetap di platform Venturo (penyesuaian biaya dibahas terpisah).
 
 ## Cara kerja
