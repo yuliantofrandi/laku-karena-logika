@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Bangun 3 HTML penawaran Dedicated Team dari satu file data JSON.
+"""Bangun 2 HTML penawaran Dedicated Project dari satu file data JSON (Penawaran sudah memuat
+alur sistem, rencana kerja & fitur per fase, komposisi/alokasi tim, dan komponen biaya; tanpa Lampiran terpisah).
 
   python3 build.py <data.json> <folder kerja>
 
-Hasil di <folder kerja>: penawaran.html, lampiran.html, sla.html (+ aset yang dibutuhkan:
+Hasil di <folder kerja>: penawaran.html dan sla.html (+ aset yang dibutuhkan:
 logo, bg, ttd, paraf, fonts). Render dengan scripts/render.py.
 
 Yang dihitung otomatis (dan di-assert):
@@ -193,6 +194,7 @@ SATUAN_MAINT = ('<div class="unit"><b>Paket Maintenance.</b> Senior Engineer sta
 
 def penawaran(d, fase, kick, items, travel, termin, total):
     k = d["klien"]; vc = d.get("venturo_cloud")
+    L = bagian_lampiran(d, fase)
     tahun = d["tanggal"].split()[-1]
     h = hero(d, "Penawaran Layanan &amp; Persetujuan Kerja Sama", "Dedicated Team", "No.")
     h += f'  <p class="intro">Melalui penawaran ini, kami menegaskan kesiapan tim IT profesional kami yang berjumlah kurang lebih 100 orang untuk menyediakan tim pengembang yang bekerja khusus untuk {e(d["intro_untuk"])}. Jumlah orang dan lamanya keterlibatan setiap posisi disesuaikan dengan kebutuhan setiap fase, sehingga biaya mengikuti beban kerja yang sebenarnya.</p>\n</section>\n'
@@ -203,13 +205,15 @@ def penawaran(d, fase, kick, items, travel, termin, total):
         + f'</ul></td><td style="white-space:nowrap">{per_f(f)}<br><span style="color:var(--subtle);font-size:8pt">'
         + f'{dur_f(f)} · {tim_f(f)}</span></td></tr>'
         for f in fase)
-    h += f'''<h2><i>1</i>Lingkup Pekerjaan &amp; Timeline</h2>
+    h += L["alur"]
+    h += f'''<h2 style="break-before:page;margin-top:2mm"><i>#</i>Lingkup Pekerjaan &amp; Timeline</h2>
 <table style="break-inside:auto">
   <thead><tr><th>Fase &amp; Lingkup Pekerjaan</th><th>Timeline</th></tr></thead>
   <tbody>{rows}</tbody>
 </table>
-<p class="note" style="color:var(--muted)">{e(d.get("catatan_lingkup", "Rincian fitur per fase tercantum di Lampiran Rincian Biaya & Rencana Kerja."))} Urutan fitur dapat disesuaikan dengan prioritas Klien selama total alokasi tim pada fase tersebut tetap.</p>
+<p class="note" style="color:var(--muted)">{e(d.get("catatan_lingkup", "Rincian fitur per fase tercantum di bagian Rencana Kerja & Fitur per Fase."))} Urutan fitur dapat disesuaikan dengan prioritas Klien selama total alokasi tim pada fase tersebut tetap.</p>
 '''
+    h += L["rencana"] + L["komposisi"] + L["alokasi"] + L["komponen"]
     # 2. Rincian biaya
     def row(nama, tarif, orang, bulan, tot):
         return (f'<tr><td>{nama}</td><td class="r">{rp(tarif)}</td><td class="c">{orang}</td>'
@@ -233,7 +237,7 @@ def penawaran(d, fase, kick, items, travel, termin, total):
     body += f'<tbody><tr class="grand"><td colspan="4">Total Investasi</td><td class="r">{rp(total_akhir)}</td></tr></tbody>'
     KO_LI = ('<li><b>Engineering Kick-off:</b> onboarding tim, kickoff &amp; roadmap, setup core Venturo, akses &amp; environment, serta transfer ilmu</li>' if kick else
              '<li><b>Project Enablement:</b> onboarding cepat ke proyek berjalan, pemahaman konteks dan jadwal proyek, penyiapan akses &amp; environment, serta transfer ilmu</li>')
-    h += f'''<h2><i>2</i>Rincian Biaya</h2>
+    h += f'''<h2><i>#</i>Rincian Biaya</h2>
 <table class="cost">
   <thead><tr><th>Posisi / Item</th><th class="r">Tarif/Bulan</th><th class="c">Orang</th><th class="c">Bulan</th><th class="r">Total</th></tr></thead>
   {body}
@@ -247,7 +251,7 @@ def penawaran(d, fase, kick, items, travel, termin, total):
     <li><b>Jaminan target:</b> bila target yang telah disepakati bersama tidak tercapai karena kendala dari sisi Venturo, Venturo menambah anggota tim dan/atau melakukan lembur tanpa biaya tambahan</li>
     <li>Penggantian anggota tim yang tidak sesuai kualifikasi tanpa biaya tambahan, serta dukungan teknis melalui WhatsApp</li>
     <li>Seluruh source code, basis data, konfigurasi, dan dokumentasi hasil pekerjaan menjadi milik Klien</li>
-    <li>Gaji, BPJS, PPh 21, AI Subscription, dan Engineering Workspace tim ditanggung Venturo (rincian di Lampiran, bagian Komponen Biaya per Orang)</li>
+    <li>Gaji, BPJS, PPh 21, AI Subscription, dan Engineering Workspace tim ditanggung Venturo (rincian di bagian Komponen Biaya per Orang)</li>
   </ul>
 </div>
 '''
@@ -271,7 +275,7 @@ def penawaran(d, fase, kick, items, travel, termin, total):
         dp_label = e(dpt["label"]); termin[0] = (a, b + f" (sisa {100 - dpt['persen']}%)", c, n - dp)
     assert abs(dp + sum(t[3] for t in termin) - total_akhir) < 1, "Σ termin ≠ Total Pembayaran"
     trows = "".join(f'<tr><td>{p}</td><td>{l}</td><td>{i}</td><td class="r">{rp(n)}</td></tr>' for p, l, i, n in termin)
-    h += f'''<h2><i>3</i>Pembayaran</h2>
+    h += f'''<h2><i>#</i>Pembayaran</h2>
 <ul>
   <li>Seluruh harga bersifat nett. Venturo belum berstatus Pengusaha Kena Pajak (PKP), sehingga tidak memungut PPN. PPh 23 ditanggung Klien.</li>
 {(f"  <li>{e(dpt['keterangan'])}</li>" + chr(10)) if dpt else ("  <li>Engineering Kick-off dibayar sebagai Down Payment saat penandatanganan, sebelum periode kerja pertama dimulai.</li>" + chr(10) if dp else "")}  <li>Tagihan dikirim di akhir setiap bulan sesuai alokasi tim pada bulan tersebut dan wajib dibayarkan paling lambat H+14 (empat belas) dari tanggal invoice.{ada_travel}</li>
@@ -294,16 +298,17 @@ def penawaran(d, fase, kick, items, travel, termin, total):
         bat.append("Perjalanan dinas di luar yang telah dianggarkan pada Rincian Biaya")
     bat += ["Lembur atas permintaan percepatan di luar hari dan jam kerja normal (Sabtu, Minggu, dan hari libur nasional), dengan biaya yang diajukan dan disetujui Klien sebelum pekerjaan dilakukan",
             "Tambahan waktu kerja atau perubahan alokasi tim akibat penambahan fitur, perubahan lingkup, atau perubahan timeline atas permintaan Klien akan dituangkan dalam penawaran atau addendum baru setelah disetujui kedua belah pihak"]
-    h += ('<div class="keep">\n<h2><i>4</i>Batasan dan Pengecualian</h2>\n<p style="margin:0 0 2mm">Harga yang tercantum belum termasuk biaya-biaya tambahan yang akan diajukan terlebih dahulu dan hanya berlaku setelah mendapatkan persetujuan dari Klien, yang meliputi antara lain:</p>\n<ul>\n'
+    h += ('<div class="keep">\n<h2><i>#</i>Batasan dan Pengecualian</h2>\n<p style="margin:0 0 2mm">Harga yang tercantum belum termasuk biaya-biaya tambahan yang akan diajukan terlebih dahulu dan hanya berlaku setelah mendapatkan persetujuan dari Klien, yang meliputi antara lain:</p>\n<ul>\n'
           + "".join(f"  <li>{e(b)}</li>\n" for b in bat) + "</ul>\n</div>\n")
-    # 5. Persetujuan
+    h += L["asumsi"]
+    # Persetujuan
     cb = '<span style="display:inline-block;width:3.6mm;height:3.6mm;border:1px solid var(--ink);border-radius:.6mm;vertical-align:-.6mm;margin-right:2mm"></span>'
     opt = (f'<div class="opt" style="border:1px solid var(--border);border-radius:3mm;padding:3mm 4mm;margin:0 0 4mm"><div style="font-weight:600;margin-bottom:1.5mm">Pilihan Layanan Berlangganan Bulanan (centang salah satu):</div>'
            f'<div style="display:grid;grid-template-columns:118mm auto"><span>{cb}Venturo Cloud {e(vc["paket_singkat"])} {rp(vc["harga"])}/bulan mulai {e(vc["mulai_panjang"])}</span><span>{cb}Server disediakan Klien</span></div></div>\n' if vc else "")
     ttd_n = k.get("ttd_nama"); ttd_j = k.get("ttd_jabatan")
     td = lambda v: f"<td><b>{e(v)}</b></td>" if v else '<td class="blank"></td>'
     h += f'''<div class="sign">
-  <h2 style="margin-top:8mm"><i>5</i>Persetujuan</h2>
+  <h2 style="margin-top:8mm"><i>#</i>Persetujuan</h2>
   <p class="agree">Dengan menandatangani dokumen ini, kedua belah pihak menyatakan bahwa mereka telah membaca, memahami, dan menyetujui seluruh syarat dan ketentuan yang tercantum dalam dokumen ini, yang merupakan bagian tidak terpisahkan dari dokumen Service Agreement Venturo.</p>
 {opt}<p class="place">Ditandatangani di Malang, pada tanggal ____________________ {tahun}.</p>
   <div class="sg">
@@ -315,10 +320,12 @@ def penawaran(d, fase, kick, items, travel, termin, total):
       <table class="f"><tr><td>Nama</td>{td(ttd_n)}</tr><tr><td>Jabatan</td>{td(ttd_j)}</tr><tr><td>Tanggal</td><td class="blank"></td></tr></table></div>
   </div>
 </div>'''
+    no = iter(range(1, 100))
+    h = re.sub(r"<i>#</i>", lambda m: f"<i>{next(no)}</i>", h)
     return dokumen(d["file"], h), total_akhir
 
 
-# ---------- Diagram alur sistem (Lampiran bagian 1; sama dengan proposal-managed) ----------
+# ---------- Diagram alur sistem (Penawaran bagian 1; sama dengan proposal-managed) ----------
 WARNA = dict(teal="#259ead", t7="#1b7a86", t8="#176a74", t50="#eaf6f7", ink="#1f2a2e", muted="#58585a",
              border="#c9d8da", s2="#f4f7f6", amber="#b8741a", amber_bg="#fdf5ea", amber_bd="#e2b46c")
 
@@ -469,10 +476,11 @@ def alur_svg(a):
             + defs + "".join(o) + "</svg>")
 
 
-def lampiran(d, fase):
+def bagian_lampiran(d, fase):
+    """Bagian yang di proposal-dedicated ada di Lampiran, di sini digabung ke Penawaran.
+    Mengembalikan dict: alur, komponen, komposisi, alokasi, rencana, asumsi (nomor judul '#', diisi penawaran)."""
     pos = d["posisi"]
-    h = hero(d, "Lampiran Penawaran Layanan", "Rincian Biaya &amp; Rencana Kerja", "Lampiran")
-    h += f'  <p class="intro">Lampiran ini menggambarkan alur sistem yang akan dibangun, lalu merinci komponen biaya setiap posisi, alokasi tim pada setiap fase, serta fitur dan pekerjaan yang ditargetkan pada setiap fase{e(d.get("lampiran_intro_tambahan", ""))}.</p>\n</section>\n'
+    h = ""
     grup = [g for g in ("S", "I") if d.get("tampilkan_semua_tarif", True) or any(GRUP[p["level"]] == g for p in pos)]
     nama_g = {"S": ("Senior Level", "Senior Engineer · AI Engineer · DevOps"), "I": ("Intermediate Level", "Intermediate Engineer · UI/UX · BA · QA")}
     th1 = "".join(f'<th class="c" colspan="2" style="white-space:nowrap;font-size:8pt;vertical-align:bottom;padding-bottom:1.2mm"><span style="display:block;font-weight:500;letter-spacing:.06em;text-transform:uppercase;font-size:7.5pt">{nama_g[g][0]}</span>{nama_g[g][1]}</th>' for g in grup)
@@ -493,10 +501,12 @@ def lampiran(d, fase):
             + baris("Project Enablement Fee", lambda g: f'<td class="r z">–</td><td class="r">{rp(ENABLEMENT[g])}</td>')
             + '<tr class="grand"><td>Total per Talent / Bulan</td>' + "".join(f'<td class="r" style="{TOT}">{rp(TARIF[(g, "Long Term")])}</td><td class="r" style="{TOT}">{rp(TARIF[(g, "Short Term")])}</td>' for g in grup) + "</tr>")
     al = d["alur"]
-    h += (f'<div class="keep"><h2><i>1</i>{e(al.get("judul", "Alur Sistem"))}</h2>\n'
+    h += "<!--@alur-->"
+    h += (f'<div class="keep"><h2><i>#</i>{e(al.get("judul", "Alur Sistem"))}</h2>\n'
           + (f'<p style="margin:0 0 3mm;color:var(--muted)">{e(al["pengantar"])}</p>\n' if al.get("pengantar") else "")
           + alur_svg(al) + "</div>\n")
-    h += f'''<h2 style="break-before:page;margin-top:2mm"><i>2</i>Komponen Biaya per Orang</h2>
+    h += "<!--@komponen-->"
+    h += f'''<div class="keep"><h2><i>#</i>Komponen Biaya per Orang</h2>
 <p style="margin:0 0 2mm;color:var(--muted)">Harga per talent, sudah termasuk seluruh biaya ketenagakerjaan. Long Term lebih hemat, Short Term lebih fleksibel.</p>
 <style>
 .rate thead tr:first-child th:not(:first-child),.rate thead tr:nth-child(2) th:nth-child(odd){{border-left:.3mm solid rgba(255,255,255,.45)}}
@@ -511,8 +521,7 @@ def lampiran(d, fase):
 <div class="svc" style="background:var(--t50);margin-top:3mm"><h3>You Don’t Need to Manage <small>Sudah termasuk dalam tarif, dikelola Venturo</small></h3>
 <div style="display:grid;grid-template-columns:repeat(3,max-content);justify-content:space-between;gap:.8mm 6mm;font-size:8.5pt;white-space:nowrap">
 <span>✓ Basic Salary &amp; THR</span><span>✓ BPJS Health &amp; Employment</span><span>✓ Income Tax (PPh 21) &amp; PKWT Compensation</span>
-<span>✓ Benefits &amp; Allowances</span><span>✓ Employee Engagement Program</span><span>✓ Talent Development &amp; Performance Management</span></div></div>
-{SATUAN}
+<span>✓ Benefits &amp; Allowances</span><span>✓ Employee Engagement Program</span><span>✓ Talent Development &amp; Performance Management</span></div></div></div>
 '''
     mj = [f["maintenance_jam"] for f in fase if f.get("maintenance_jam")]
     if mj:
@@ -527,7 +536,8 @@ def lampiran(d, fase):
 </div>
 '''
     kom = "".join(f'<tr><td>{e(p["nama"])}</td><td>{LABEL_LEVEL[p["level"]]} · {p["skema"]}</td><td class="c">{frac(p["maks"])}</td><td>{e(p["peran"])}</td></tr>' for p in pos)
-    h += f'''<h2><i>3</i>Komposisi Tim &amp; Peran</h2>
+    h += "<!--@komposisi-->"
+    h += f'''<h2><i>#</i>Komposisi Tim &amp; Peran</h2>
 <table style="break-inside:auto">
   <thead><tr><th>Posisi</th><th>Level &amp; Skema</th><th class="c">Alokasi Maks.</th><th>Peran</th></tr></thead>
   <tbody>{kom}</tbody>
@@ -543,8 +553,9 @@ def lampiran(d, fase):
     mat += '<tr class="grand"><td>Total Tim (orang)</td>' + "".join(
         f'<td class="c">{f["maintenance_jam"]} jam</td>' if f.get("maintenance_jam") else f'<td class="c">{frac(f["orang"])}</td>' for f in fase) + "</tr>"
     leg = " · ".join(f'F{f["no"]} {e(f.get("singkat", f["nama"]))}' for f in fase)
+    h += "<!--@alokasi-->"
     h += f'''<div class="keep">
-<h2><i>4</i>Alokasi Tim per Fase</h2>
+<h2><i>#</i>Alokasi Tim per Fase</h2>
 <table class="sm">
   <thead><tr><th>Posisi (orang)</th>{fh}</tr></thead>
   <tbody>{mat}</tbody>
@@ -552,8 +563,9 @@ def lampiran(d, fase):
 <p class="note" style="color:var(--muted);font-size:8pt">{leg}.</p>
 </div>
 '''
-    pb = d.get("rencana_halaman_baru", len(pos) >= 6 or len(fase) >= 7)
-    h += f'<h2 style="{"break-before:page" if pb else "break-after:avoid"}"><i>5</i>Rencana Kerja &amp; Fitur per Fase</h2>\n<p style="margin:0 0 2mm;color:var(--muted)">{e(d.get("catatan_kode", "Kode F dan NF mengikuti dokumen kebutuhan Klien; LP merujuk butir Lingkup Pekerjaan."))}</p>\n'
+    pb = d.get("rencana_halaman_baru", False)
+    h += "<!--@rencana-->"
+    h += f'<h2 style="{"break-before:page" if pb else "break-after:avoid"}"><i>#</i>Rencana Kerja &amp; Fitur per Fase</h2>\n<p style="margin:0 0 2mm;color:var(--muted)">{e(d.get("catatan_kode", "Kode F dan NF mengikuti dokumen kebutuhan Klien; LP merujuk butir Lingkup Pekerjaan."))}</p>\n'
     for f in fase:
         rows = "".join(f'<tr><td style="white-space:nowrap"><b>{e(k)}</b></td><td><b>{e(j)}</b><span class="d">{e(r)}</span></td></tr>' for k, j, r in f.get("fitur", []))
         h += (f'<div style="margin-bottom:4mm"><h3 style="font-size:10.5pt;margin:4mm 0 1mm;break-after:avoid"><span class="ph">Fase {f["no"]}</span> · {e(f["nama"])} '
@@ -561,15 +573,17 @@ def lampiran(d, fase):
               f'<table class="sm" style="break-inside:auto"><thead><tr><th style="width:16mm">Kode</th><th>Fitur / Pekerjaan</th></tr></thead><tbody>{rows}</tbody></table></div>\n')
     st = [p for p in pos if p["skema"] == "Short Term"]
     st_txt = "; ".join(f'{e(p["nama"])} ({frac(p["rentang"])} bulan)' for p in st) or "tidak ada"
+    h += "<!--@asumsi-->"
     h += f'''<div class="keep">
-<h2><i>6</i>Asumsi &amp; Catatan</h2>
+<h2><i>#</i>Asumsi &amp; Catatan</h2>
 <ul>
   <li>Komposisi dan alokasi tim disusun dari kebutuhan pada dokumen Klien dan dapat disesuaikan bersama sebelum penandatanganan.</li>
 {"  <li>Engineering Kick-off ditagih sekali untuk setiap posisi Long Term sesuai alokasi tertingginya (mis. alokasi tertinggi ½ orang = ½ × tarif Kick-off).</li>" + chr(10) if any(p["kickoff"] for p in pos) else ""}  <li>Posisi Short Term: {st_txt}.</li>
   <li>Urutan fitur dapat disesuaikan dengan prioritas Klien selama total alokasi tim pada fase tersebut tetap.</li>
 {"  <li>Paket Maintenance: kuota jam Senior Engineer diakumulasi per bulan; pekerjaan berat boleh melebihi jatah harian, asal total kuota bulanan tidak terlampaui.</li>" + chr(10) if any(f.get("maintenance_jam") for f in fase) else ""}{"".join(f"  <li>{e(x)}</li>{chr(10)}" for x in d.get("asumsi", []))}</ul>
 </div>'''
-    return dokumen(d["file"] + "-Lampiran-Rincian-Biaya", h)
+    bag = re.split(r"<!--@(\w+)-->", h)
+    return dict(zip(bag[1::2], bag[2::2]))
 
 
 def sla(d):
@@ -604,12 +618,12 @@ def banding(p, fase):
 def main():
     data, out = sys.argv[1], sys.argv[2]
     d = json.load(open(data))
-    assert d.get("alur", {}).get("langkah"), "isi `alur` (lajur + langkah) untuk diagram Alur Sistem di Lampiran"
+    assert d.get("alur", {}).get("langkah"), "isi `alur` (lajur + langkah) untuk diagram Alur Sistem di Penawaran"
     os.makedirs(out, exist_ok=True)
     fase, kick, items, travel, termin, total = hitung(d)
     p, total_akhir = penawaran(d, fase, kick, items, travel, termin, total)
-    l = lampiran(d, fase); s = sla(d)
-    for nama, isi in (("penawaran.html", p), ("lampiran.html", l), ("sla.html", s)):
+    s = sla(d)
+    for nama, isi in (("penawaran.html", p), ("sla.html", s)):
         for sisa in d.get("cek_tidak_boleh_ada", []):
             assert sisa not in isi, f"sisa teks '{sisa}' di {nama}"
         assert "PPN tidak ditagihkan" not in isi

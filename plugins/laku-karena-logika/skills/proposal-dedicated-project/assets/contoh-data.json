@@ -13,7 +13,7 @@
     "ttd_nama": "",
     "ttd_jabatan": ""
   },
-  "catatan_lingkup": "Pemetaan setiap fitur ke kode kebutuhan (F, NF, LP) tercantum di Lampiran Rincian Biaya & Rencana Kerja.",
+  "catatan_lingkup": "Pemetaan setiap fitur ke kode kebutuhan (F, NF, LP) tercantum di bagian Rencana Kerja & Fitur per Fase.",
   "catatan_kode": "Kode F dan NF mengikuti dokumen kebutuhan Klien dan dapat dipakai untuk mengisi Matriks Kesesuaian Kebutuhan; LP merujuk butir Lingkup Pekerjaan.",
   "posisi": [
     {

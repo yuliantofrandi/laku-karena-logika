@@ -1,16 +1,17 @@
 ---
 name: proposal-dedicated-project
-description: Membuat TIGA PDF penawaran Venturo model DEDICATED PROJECT — turunan proposal-dedicated (tim per fase, tarif Long Term/Short Term, Engineering Kick-off, termin per bulan) yang sedang dimodifikasi pemilik — (1) Penawaran Layanan + form persetujuan dengan tanda tangan+stempel dan paraf CEO, (2) Lampiran Rincian Biaya & Rencana Kerja (dibuka diagram Alur Sistem), dan (3) Service Agreement — dibangun lewat generator scripts/build.py dari satu file data. Pakai HANYA saat pengguna menyebut "proposal-dedicated-project", "dedicated project", atau "penawaran dedicated project". Penawaran Dedicated Team biasa tetap pakai proposal-dedicated.
+description: Membuat DUA PDF penawaran Venturo model DEDICATED PROJECT — turunan proposal-dedicated (tim per fase, tarif Long Term/Short Term, Engineering Kick-off, termin per bulan) yang sedang dimodifikasi pemilik — (1) Penawaran Layanan yang sudah memuat diagram Alur Sistem, lingkup & timeline, rencana kerja & fitur per fase, komposisi & alokasi tim, komponen biaya per orang, rincian biaya, pembayaran, dan form persetujuan dengan tanda tangan+stempel dan paraf CEO (tanpa Lampiran terpisah), dan (2) Service Agreement — dibangun lewat generator scripts/build.py dari satu file data. Pakai HANYA saat pengguna menyebut "proposal-dedicated-project", "dedicated project", atau "penawaran dedicated project". Penawaran Dedicated Team biasa tetap pakai proposal-dedicated.
 ---
 
-# Penawaran Dedicated Team dari Brief → 3 PDF
+# Penawaran Dedicated Project dari Brief → 2 PDF
 
 **Managed Service** menghitung kuota fitur per bulan; **Dedicated Team** menghitung **berapa orang di setiap bulan**, ditambah **fitur yang dikerjakan pada periode itu**. Penawaran disusun **per fase**, jumlah orang boleh berbeda di setiap fase. Tim "bekerja khusus untuk proyek Klien sesuai alokasi setiap fase" (bukan "penuh waktu").
 
-Tiga PDF, satu nomor dokumen dan satu nomor revisi:
-1. **Penawaran Layanan Dedicated Team** — penawaran sekaligus form persetujuan.
-2. **Lampiran Rincian Biaya & Rencana Kerja** — komponen biaya per orang, komposisi, alokasi per fase, fitur per fase.
-3. **Service Agreement Dedicated Team** — perjanjian induk 23 pasal.
+Dua PDF, satu nomor dokumen dan satu nomor revisi:
+1. **Penawaran Layanan** — penawaran sekaligus form persetujuan, **sudah memuat isi Lampiran** proposal-dedicated (alur sistem, list fitur per fase, komposisi & alokasi tim, komponen biaya per orang), sehingga klien cukup membaca satu dokumen.
+2. **Service Agreement** — perjanjian induk 23 pasal (file `…-Service-Agreement-Project.pdf`).
+
+Beda dengan proposal-dedicated: tidak ada PDF Lampiran Rincian Biaya; semua bagiannya digabung ke Penawaran.
 
 Acuan kualitas: sesi penawaran Customer 360 Dashboard & Analytics (rev 015, Oktober 2026). Contoh data di `assets/contoh-data.json` mengikuti pola dan hitungannya dengan klien disamarkan.
 
@@ -29,7 +30,7 @@ Acuan kualitas: sesi penawaran Customer 360 Dashboard & Analytics (rev 015, Okto
 - Folder hasil: folder yang disebut pengguna, atau `penawaran/` di working directory (`<output>`); folder kerja HTML `<output>/src`.
 
 ## Aset & skrip (`<folder skill ini>/`)
-- `scripts/build.py` — **generator**: `python3 <folder skill ini>/scripts/build.py <data.json> <output>/src` membangun `penawaran.html`, `lampiran.html`, `sla.html` (+ salin logo, bg, TTD, paraf, font). Menghitung skema Long/Short Term, Kick-off proporsional, biaya per fase, timeline (satuan ¼ bulan), termin per bulan kalender, perjalanan dinas, dan meng-`assert` Total Investasi = Σ termin = Total Pembayaran serta tidak ada sisa teks yang dilarang (`cek_tidak_boleh_ada`). **Revisi = ubah data → build → render ulang.**
+- `scripts/build.py` — **generator**: `python3 <folder skill ini>/scripts/build.py <data.json> <output>/src` membangun `penawaran.html` dan `sla.html` (+ salin logo, bg, TTD, paraf, font). Menghitung skema Long/Short Term, Kick-off proporsional, biaya per fase, timeline (satuan ¼ bulan), termin per bulan kalender, perjalanan dinas, dan meng-`assert` Total Investasi = Σ termin = Total Pembayaran serta tidak ada sisa teks yang dilarang (`cek_tidak_boleh_ada`). **Revisi = ubah data → build → render ulang.**
 - `scripts/render.py` — `python3 <folder skill ini>/scripts/render.py <html> <out.pdf> "<No. dokumen>" ["<prefix footer>"]`.
 - `assets/contoh-data.json` — format data lengkap (klien, posisi, fase + lingkup + fitur + alokasi, perjalanan dinas, batasan, Venturo Cloud/on-premise, diskon, `dp_termin1`, `periode_teks`/`durasi_teks`, `tampilkan_semua_tarif`, `rencana_halaman_baru`). Salin lalu ganti isinya.
 - `assets/dedicated.css`, `assets/sa-dedicated.html` — gaya dan template Service Agreement (dipakai build.py).
@@ -47,7 +48,7 @@ Acuan kualitas: sesi penawaran Customer 360 Dashboard & Analytics (rev 015, Okto
 - **Tanggal mulai**: proyek biasa → tanggal 1 bulan berikutnya setelah tanda tangan; **tender → ±2 bulan setelah tanggal dokumen** (dokumen 28 Okt 2026 → mulai 1 Jan 2027).
 
 ## 2. Posisi & komposisi tim
-**Rate card per level:** Senior Level = Senior Engineer · AI Engineer · DevOps; Intermediate Level = Intermediate Engineer · UI/UX · BA · QA (judul kelompok di Lampiran).
+**Rate card per level:** Senior Level = Senior Engineer · AI Engineer · DevOps; Intermediate Level = Intermediate Engineer · UI/UX · BA · QA (judul kelompok di bagian Komponen Biaya per Orang).
 
 **Hanya jabatan yang ada di Venturo:** Software Engineer (Senior/Intermediate), Pentester, DevOps, UI/UX, QA, BA. Spesialisasi ditulis setelah "–" (mis. *Senior Software Engineer – Backend & Arsitektur*, *Senior Software Engineer – Integrasi Data* untuk ETL/initial load/rekonsiliasi/data mart, *Software Engineer – Backend Analitik*, *Software Engineer – Frontend Dashboard*). **Jangan** memakai jabatan seperti "Data Engineer". Level di data: `Senior`, `Intermediate`, `Pentester/DevOps`, `UI/UX/QA/BA`.
 
@@ -77,7 +78,7 @@ Siapa masuk fase mana:
 - **Skema otomatis**: terlibat < 2 bulan (dari awal fase pertama sampai akhir fase terakhir) = **Short Term** (sudah termasuk Project Enablement Fee, **tanpa** Kick-off, label "(short term)"); ≥ 2 bulan = **Long Term** dengan Kick-off. Komponen ditulis "AI Subscription & R&D".
 - **Pemilik boleh memaksa skema** dengan field `"skema"` di data posisi. Bila dipaksa, laporkan perbandingan total kedua skema termasuk Kick-off (build.py mencetaknya di `skema_dipaksa`) — untuk durasi pendek dengan alokasi kecil, Short Term bisa lebih murah daripada Long Term + Kick-off.
 - **Engineering Kick-off proporsional**: sekali per posisi Long Term × **alokasi tertinggi** di seluruh fase; ditagih sebagai **Down Payment** saat tanda tangan.
-- **Tanpa Kick-off** (semua posisi Short Term): build.py otomatis menyembunyikan grup Kick-off di Rincian Biaya, baris/kalimat Down Payment Kick-off di Pembayaran, butir Kick-off di "Sudah termasuk dalam biaya" (diganti **Project Enablement**), asumsi Kick-off di Lampiran, dan rujukan Kick-off di SA.
+- **Tanpa Kick-off** (semua posisi Short Term): build.py otomatis menyembunyikan grup Kick-off di Rincian Biaya, baris/kalimat Down Payment Kick-off di Pembayaran, butir Kick-off di "Sudah termasuk dalam biaya" (diganti **Project Enablement**), asumsi Kick-off di bagian Asumsi, dan rujukan Kick-off di SA.
 - **Down Payment persentase termin pertama** (`dp_termin1 = {persen, label, keterangan}`): DP = persen × termin 1, label termin 1 diberi "(sisa N%)", kalimat Pembayaran memakai `keterangan`. Dipakai bila tidak ada Kick-off tetapi pemilik ingin pembayaran di depan. Bila struktur fase sudah berubah, tanyakan apakah DP dihitung dari "Fase 1" atau "tagihan bulan pertama".
 - **Pajak** — harga selalu nett; kalimat baku di Pembayaran (sudah di build.py): *"Seluruh harga bersifat nett. Venturo belum berstatus Pengusaha Kena Pajak (PKP), sehingga tidak memungut PPN. PPh 23 ditanggung Klien."* Berlaku juga untuk BUMN/BUMD dan brief yang meminta "harga termasuk pajak". **Jangan** tulis "PPN tidak ditagihkan" dan **jangan** ada baris PPN. ⚠️ Bila Venturo sudah PKP, tinjau ulang.
 - **Diskon**: hanya bila pemilik menyebutnya (`diskon = {nama, nilai}`). Diskon ke target harga bulanan: **diskon = (tarif bulanan − target bulanan) × orang × bulan**; nama baris transparan, mis. "Diskon khusus (Rp… per bulan × n bulan)". Tarif per fase tetap normal, diskon tampil sebagai baris tersendiri sebelum Total Investasi. build.py menyebar diskon rata ke termin **dulu**, baru DP persentase dihitung dari termin setelah diskon; label termin tidak diberi "(setelah diskon)". Tanpa diskon, tabel langsung ditutup **Total Investasi** (tanpa baris TOTAL).
@@ -86,13 +87,13 @@ Siapa masuk fase mana:
 
 ## 4. Fase & fitur
 Pola fase standar: 1 Requirement Analysis & System Design · 2 Fondasi Data & Platform · 3 Fitur Utama/Dashboard · 4 SIT & Performance Test · 5 UAT & Penetration Test · 6 Go-Live & Pelatihan · 7 **Hypercare 3 bulan** · 8 **Annual Support 12 bulan** (`"annual_support": true` → termin "Maintenance 1…12"). Hypercare adalah fase dengan alokasi pecahan.
-- **Annual Support = Paket Maintenance** (`"maintenance_jam": 1–8`, tanpa `alokasi`): satu Senior Engineer standby N jam/hari dengan tarif paket (`references/pricelist-dedicated.md`), tanpa Kick-off. Pilih **1–4 jam** untuk aplikasi yang sudah stabil (bug, update keamanan, fitur baru sesekali) dan **5–8 jam** untuk aplikasi yang masih aktif dikembangkan; tanyakan pemilik bila brief tidak jelas. Kuota jam diakumulasi per bulan. build.py menampilkan baris "Senior Engineer – Paket Maintenance N jam/hari" di Rincian Biaya, kotak keterangan Paket Maintenance, tabel paket 1–8 jam (paket terpilih ditandai) di Lampiran bagian 1, dan baris jam/hari di matriks alokasi. Data lama dengan `alokasi` pecahan di Annual Support masih bisa di-build (untuk revisi penawaran lama).
+- **Annual Support = Paket Maintenance** (`"maintenance_jam": 1–8`, tanpa `alokasi`): satu Senior Engineer standby N jam/hari dengan tarif paket (`references/pricelist-dedicated.md`), tanpa Kick-off. Pilih **1–4 jam** untuk aplikasi yang sudah stabil (bug, update keamanan, fitur baru sesekali) dan **5–8 jam** untuk aplikasi yang masih aktif dikembangkan; tanyakan pemilik bila brief tidak jelas. Kuota jam diakumulasi per bulan. build.py menampilkan baris "Senior Engineer – Paket Maintenance N jam/hari" di Rincian Biaya, kotak keterangan Paket Maintenance, tabel paket 1–8 jam (paket terpilih ditandai) di bagian Komponen Biaya per Orang, dan baris jam/hari di matriks alokasi. Data lama dengan `alokasi` pecahan di Annual Support masih bisa di-build (untuk revisi penawaran lama).
 - Satuan waktu **¼ bulan (mingguan)**: fase mulai tanggal 1, 8, 16, atau 23, durasi kelipatan ¼ bulan; tagihan per slot = tarif × ¼. Fase harus berurutan tanpa celah (dicek build.py).
 - **Timeline mengikuti jadwal klien**: field opsional per fase `periode_teks` (mis. "2 – 6 Nov 2026") dan `durasi_teks` (mis. "1 minggu") hanya mengubah tampilan; hitungan tetap per slot. `durasi_teks` harus pendek (kolom Timeline tidak membungkus teks).
-- **Klien punya jadwal/daftar kegiatan sendiri** (umumnya vendor/subkon, tender, RFI): nama fase = nama tahap klien; lingkup tiap fase = uraian kegiatan klien **kata per kata**; di Lampiran kolom Kode = nomor kegiatan klien (`No. n`) dengan ringkasan `tanggal · PIC: …`, plus catatan PIC mana yang dikerjakan engineer Venturo; tanggal fase disamakan dengan jadwal klien.
+- **Klien punya jadwal/daftar kegiatan sendiri** (umumnya vendor/subkon, tender, RFI): nama fase = nama tahap klien; lingkup tiap fase = uraian kegiatan klien **kata per kata**; di bagian Rencana Kerja & Fitur per Fase kolom Kode = nomor kegiatan klien (`No. n`) dengan ringkasan `tanggal · PIC: …`, plus catatan PIC mana yang dikerjakan engineer Venturo; tanggal fase disamakan dengan jadwal klien.
 - **Klien vendor/subkon yang hanya membeli tenaga** — Batasan baku: "Peran [daftar peran] di luar [jumlah & posisi] yang ditawarkan"; peran yang dibantu/ditangani klien ditulis sebagai **klausul terpisah** (mis. "Peran QA dan Implementator akan dibantu oleh [Klien]"), jangan digabung; tenggat dukungan klien (akses data/server) dari jadwal klien disebut di Batasan. Asumsi: PM/administrator dari klien beserta tanggung jawab koordinasinya, pekerjaan dilakukan remote.
 - **Lingkup per fase** (Penawaran) berbahasa mudah dibaca, dikelompokkan per modul dengan pola "Modul: rincian" (dicetak tebal otomatis).
-- **Fitur per fase** (Lampiran): Kode | Fitur | Ringkasan. Pakai kode dari brief (F-xx, NF-xx); pekerjaan tanpa kode diberi LP-n.
+- **Fitur per fase** (bagian Rencana Kerja & Fitur per Fase): Kode | Fitur | Ringkasan. Pakai kode dari brief (F-xx, NF-xx); pekerjaan tanpa kode diberi LP-n.
 - Teks baku aktivitas uji:
   - **SIT**: end-to-end test scenario, kecocokan angka dengan data sumber, negative & regression test, compatibility test.
   - **Performance Test**: K6, baseline → stress → endurance, P95/P99, analisis bottleneck, tuning.
@@ -101,16 +102,18 @@ Pola fase standar: 1 Requirement Analysis & System Design · 2 Fondasi Data & Pl
 - Asumsi: urutan fitur boleh disesuaikan prioritas Klien selama total alokasi tim pada fase itu tetap.
 
 ## 5. Struktur dokumen (dibangun build.py)
-**Penawaran:** Hero → 1 Lingkup Pekerjaan & Timeline (tabel per fase: lingkup | periode, durasi, orang) → 2 Rincian Biaya (satu tabel Posisi | Tarif/Bulan | Orang | Bulan | Total; grup Engineering Kick-off → Fase 1…n → Perjalanan Dinas → **Total Investasi**; tiap grup `<tbody style="break-inside:avoid">`; lalu kotak **Satuan** dan **"Sudah termasuk dalam biaya"** (Kick-off, tim sesuai alokasi + Technical Lead/Engineering Management, **jaminan target** — selaras SA Pasal 14, penggantian anggota & WhatsApp, kepemilikan source code/data/dokumentasi, gaji/BPJS/PPh 21/AI/Workspace)) → [Layanan Berlangganan Bulanan bila Venturo Cloud] → 3 Pembayaran (kalimat pajak baku, Kick-off sebagai Down Payment, tagihan akhir bulan sesuai alokasi + H+14, tabel termin per bulan kalender "Termin n – Fase x & y (+ perjalanan dinas)" / "Maintenance n", **Total Pembayaran**) → 4 Batasan (spesifik brief + server + perjalanan + **lembur atas permintaan percepatan dari Klien** berbayar + perubahan scope/timeline) → 5 Persetujuan.
-Tidak ada lagi: bagian Komposisi Tim terpisah, Lingkup Layanan terpisah, tabel Ringkasan Investasi, matriks alokasi di Penawaran, kalimat "Total sebelum PPN". Rincian Biaya mengalir setelah Lingkup tanpa page break paksa; tabel fase panjang tidak dibungkus `.keep`.
-
-**Lampiran "Rincian Biaya & Rencana Kerja"** (file tetap `…-Lampiran-Rincian-Biaya.pdf`):
-1. **Alur Sistem** — diagram swimlane dari `alur` (wajib, dicek build.py), muat di halaman 1 setelah hero; lihat aturan di bawah.
-2. **Komponen Biaya per Orang** (mulai halaman baru) — selalu menampilkan **seluruh pricelist** (Senior Level & Intermediate Level, masing-masing Long Term | Short Term), walau penawaran hanya memakai satu level; `tampilkan_semua_tarif: false` hanya untuk menyembunyikannya. Kalimat pembuka "Harga per talent, sudah termasuk seluruh biaya ketenagakerjaan. Long Term lebih hemat, Short Term lebih fleksibel."; judul kelompok kapital kecil + daftar jabatan; catatan kecil italic di judul kolom Komponen "Long Term untuk kontrak minimal 2 bulan, makin hemat seiring durasi."; keterangan satu baris di bawah komponen (Kick-off: rekrutmen, onboarding, setup & garansi · Development Squad: engineer dedicated · Technical Lead: review teknis & arahan arsitektur · Engineering Management: kontinuitas layanan & kualitas delivery · Project Enablement Fee: kapasitas cadangan & fleksibilitas kontrak); baris **Total per Talent / Bulan** dengan gaya angka seragam; garis pemisah vertikal antar kelompok; `table-layout:fixed` + `<colgroup>` (kolom tarif 32 mm). Di bawahnya kotak **"You Don’t Need to Manage — Sudah termasuk dalam tarif, dikelola Venturo"** (6 butir centang, grid 3 kolom `max-content`), lalu kotak Satuan.
-3. Komposisi Tim & Peran (Posisi | Level & Skema | Alokasi Maks. | Peran)
-4. Alokasi Tim per Fase (matriks Posisi × F1…Fn, "–" bila tidak terlibat, baris Durasi dan Total Tim)
-5. Rencana Kerja & Fitur per Fase — mulai halaman baru **hanya** bila tim/matriks panjang (≥ 6 posisi atau ≥ 7 fase; paksa dengan `rencana_halaman_baru`), supaya tim kecil tidak menyisakan halaman hampir kosong.
-6. Asumsi & Catatan (komposisi dapat disesuaikan, Kick-off proporsional bila ada, daftar posisi Short Term + durasi, fleksibilitas urutan fitur).
+**Penawaran** (satu dokumen; nomor bagian diberikan otomatis berurutan):
+1. **Alur Sistem** — diagram swimlane dari `alur` (wajib, dicek build.py), muat di halaman 1 setelah hero; aturan di bawah.
+2. **Lingkup Pekerjaan & Timeline** (mulai halaman baru) — tabel per fase: lingkup | periode, durasi, orang.
+3. **Rencana Kerja & Fitur per Fase** — list fitur per fase: Kode | Fitur / Pekerjaan + ringkasan (halaman baru hanya bila `rencana_halaman_baru: true`).
+4. **Komposisi Tim & Peran** — Posisi | Level & Skema | Alokasi Maks. | Peran.
+5. **Alokasi Tim per Fase** — matriks Posisi × F1…Fn, "–" bila tidak terlibat, baris Durasi dan Total Tim.
+6. **Komponen Biaya per Orang** — seluruh pricelist Senior/Intermediate × Long/Short Term (`tampilkan_semua_tarif: false` untuk menyembunyikan level yang tidak dipakai), kotak "You Don’t Need to Manage", dan tabel Paket Maintenance bila ada Annual Support; dibungkus utuh agar judul tidak terpisah dari tabel.
+7. **Rincian Biaya** — satu tabel Posisi | Tarif/Bulan | Orang | Bulan | Total; grup Engineering Kick-off → Fase 1…n → Perjalanan Dinas → **Total Investasi**; kotak **Satuan** dan **"Sudah termasuk dalam biaya"** (merujuk bagian Komponen Biaya per Orang); [Layanan Berlangganan Bulanan bila Venturo Cloud].
+8. **Pembayaran** — kalimat pajak baku, Kick-off sebagai Down Payment, tagihan akhir bulan + H+14, tabel termin per bulan kalender, **Total Pembayaran**.
+9. **Batasan dan Pengecualian** — spesifik brief + server + perjalanan + lembur atas permintaan percepatan + perubahan scope/timeline.
+10. **Asumsi & Catatan** — komposisi dapat disesuaikan, Kick-off proporsional, posisi Short Term + durasi, fleksibilitas urutan fitur, `asumsi` dari data.
+11. **Persetujuan** — boleh pindah utuh ke halaman berikutnya asal tidak terpotong.
 
 **Aturan Alur Sistem** (sama dengan proposal-managed; sebelum melihat biaya, klien harus paham dulu alur software yang akan dibangun):
 - `alur = {judul, pengantar, lajur, langkah, catatan}`.
@@ -119,9 +122,7 @@ Tidak ada lagi: bagian Komposisi Tim terpisah, Lingkup Layanan terpisah, tabel R
 - Sumber data penting dijadikan langkah alur (bukan kotak terpisah). **`catatan`** 1–2 kalimat jaminan penting (data di server Klien, akses baca-saja, hak akses per peran).
 - Diagram dibatasi `tinggi_maks_mm` (default 148) agar muat di halaman 1; pakai `baris_sama` untuk langkah berpasangan agar tetap pendek. Untuk RFI/tender, alur juga bisa dipakai di bagian C (Solusi) dokumen respons.
 
-Kotak "Sudah termasuk dalam biaya" di Penawaran merujuk ke "bagian Komponen Biaya per Orang". Blok Persetujuan boleh pindah utuh ke halaman berikutnya asal tidak terpotong.
-
-**Service Agreement**: Pasal 3 "berdasarkan posisi, alokasi waktu (penuh waktu, ½ orang, atau ¼ orang), dan fase pengerjaan" + rujukan ke "Lampiran Rincian Biaya & Rencana Kerja"; Pasal 14 keterlambatan karena Venturo → perbaikan/tambah sumber daya tanpa biaya, karena Klien → target baru dan biaya bulanan tetap berjalan (dasar "Jaminan target"); Pasal 8 & 17 menyesuaikan Venturo Cloud/on-premise. Isi SA adalah dokumen hukum — perubahan pasal lain dikonfirmasi ke pengguna.
+**Service Agreement**: Pasal 3 "berdasarkan posisi, alokasi waktu (penuh waktu, ½ orang, atau ¼ orang), dan fase pengerjaan" + rujukan ke Penawaran Layanan (tanpa Lampiran); Pasal 14 keterlambatan karena Venturo → perbaikan/tambah sumber daya tanpa biaya, karena Klien → target baru dan biaya bulanan tetap berjalan (dasar "Jaminan target"); Pasal 8 & 17 menyesuaikan Venturo Cloud/on-premise. Isi SA adalah dokumen hukum — perubahan pasal lain dikonfirmasi ke pengguna.
 
 ## 6. Langkah kerja
 1. Baca brief → susun `data.json` (salin `assets/contoh-data.json`): klien, `alur` (diagram Alur Sistem), posisi + peran, fase + lingkup + fitur + alokasi, perjalanan dinas, batasan, server, `cek_tidak_boleh_ada` (nama klien contoh, "Pimpinan", dll.).
@@ -129,15 +130,14 @@ Kotak "Sudah termasuk dalam biaya" di Penawaran merujuk ke "bagian Komponen Biay
 3. Render (nomor dokumen `VEN/<Project>/<Tahun>/<Rev>`, `<Project>` huruf & angka saja, nama file tanpa spasi):
 ```bash
 python3 <folder skill ini>/scripts/render.py <output>/src/penawaran.html "<output>/VEN-<Project>-<Tahun>-<Rev>.pdf" "VEN/<Project>/<Tahun>/<Rev>"
-python3 <folder skill ini>/scripts/render.py <output>/src/lampiran.html  "<output>/VEN-<Project>-<Tahun>-<Rev>-Lampiran-Rincian-Biaya.pdf" "VEN/<Project>/<Tahun>/<Rev>" "Lampiran Rincian Biaya & Rencana Kerja"
-python3 <folder skill ini>/scripts/render.py <output>/src/sla.html       "<output>/VEN-<Project>-<Tahun>-<Rev>-Service-Agreement.pdf" "VEN/<Project>/<Tahun>/<Rev>" "Service Agreement"
+python3 <folder skill ini>/scripts/render.py <output>/src/sla.html       "<output>/VEN-<Project>-<Tahun>-<Rev>-Service-Agreement-Project.pdf" "VEN/<Project>/<Tahun>/<Rev>" "Service Agreement"
 ```
-4. Verifikasi: `mkdir -p <output>/preview && pdftoppm -r 60 -png <pdf> <output>/preview/<nama>` — diagram Alur Sistem utuh di halaman 1 Lampiran, panah tidak menembus kotak, tanpa halaman sisa kecil, logo utuh, TTD/paraf tampil, nomor dokumen konsisten. Satu set = satu revisi; perubahan → build + render ulang ketiganya (aturan naik revisi di bagian 1), hapus versi lama.
-5. Kirim 3 PDF (SendUserFile). Laporan: tabel fase (periode, orang, biaya), Kick-off, tim, perjalanan dinas, **Total Investasi**, posisi Short Term, perbandingan skema bila ada yang dipaksa, dan hal yang perlu dicek pemilik.
+4. Verifikasi: `mkdir -p <output>/preview && pdftoppm -r 60 -png <pdf> <output>/preview/<nama>` — diagram Alur Sistem utuh di halaman 1 Penawaran, judul bagian tidak terpisah dari tabelnya, panah tidak menembus kotak, tanpa halaman sisa kecil, logo utuh, TTD/paraf tampil, nomor dokumen konsisten. Satu set = satu revisi; perubahan → build + render ulang keduanya (aturan naik revisi di bagian 1), hapus versi lama.
+5. Kirim 2 PDF (SendUserFile). Laporan: tabel fase (periode, orang, biaya), Kick-off, tim, perjalanan dinas, **Total Investasi**, posisi Short Term, perbandingan skema bila ada yang dipaksa, dan hal yang perlu dicek pemilik.
 6. Unggah & pesan WhatsApp: skill `proposal-upload`.
 
 ## 7. Brief berupa RFI / tender
-**Deteksi:** RFI, *Request for Information*, market sounding, tender, e-proc, HPS. RFI biasanya meminta **dokumen respons dengan struktur sendiri**; tiga PDF Dedicated adalah **lampirannya**, bukan respons utama. Butir yang umum diminta:
+**Deteksi:** RFI, *Request for Information*, market sounding, tender, e-proc, HPS. RFI biasanya meminta **dokumen respons dengan struktur sendiri**; dua PDF Dedicated Project adalah **lampirannya**, bukan respons utama. Butir yang umum diminta:
 
 | Butir | Isi | Sumber |
 |---|---|---|
@@ -148,12 +148,12 @@ python3 <folder skill ini>/scripts/render.py <output>/src/sla.html       "<outpu
 | D. Matriks Kesesuaian | Tiap kode kebutuhan diberi S/K/P/T + keterangan; fitur berisiko | Skill (dari kode F/NF) |
 | E. Data & integrasi | Metode penarikan data, validasi, initial load, rekonsiliasi, asumsi kesiapan data | Skill |
 | F. Infrastruktur | Spesifikasi server Dev/UAT/Prod, software, topologi, kapasitas | Skill |
-| G. Metodologi, jadwal, tim | Tata kelola, timeline, **kualifikasi minimum per peran** | Skill + 3 PDF |
+| G. Metodologi, jadwal, tim | Tata kelola, timeline, **kualifikasi minimum per peran** | Skill + 2 PDF |
 | H. Kepemilikan | Source code dan HKI | Skill |
-| I. Biaya | Per komponen, lisensi/hardware terpisah, **Annual Support tahun ke-2 dst.**, **tarif man-day per peran** | 3 PDF + **tarif man-day dari pemilik** |
+| I. Biaya | Per komponen, lisensi/hardware terpisah, **Annual Support tahun ke-2 dst.**, **tarif man-day per peran** | 2 PDF + **tarif man-day dari pemilik** |
 
 - **Laporan akhir wajib menyebut**: format nama berkas yang diminta (mis. `RFI-C360_[Nama Perusahaan]`), struktur respons, batas waktu, alamat email **persis seperti tertulis di dokumen RFI** (jangan dicampur dengan alamat di halaman e-proc tanpa menyebut sumbernya), dan lampiran yang dirujuk RFI tetapi tidak ada (mis. "Lampiran 2").
-- **Tawarkan** pembuatan dokumen utama respons RFI mengikuti urutan butir RFI, dengan tiga PDF Dedicated sebagai lampiran.
+- **Tawarkan** pembuatan dokumen utama respons RFI mengikuti urutan butir RFI, dengan dua PDF Dedicated Project sebagai lampiran.
 - **Tarif man-day per peran** belum ada di pricelist — harus diputuskan pemilik; jangan dihitung sendiri.
 
 ## Yang tidak boleh dilakukan
