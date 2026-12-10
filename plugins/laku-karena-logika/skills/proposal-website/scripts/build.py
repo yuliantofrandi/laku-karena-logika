@@ -54,6 +54,7 @@ ADS = {
                 isi=["Kampanye Search + YouTube/PMax tanpa batas", "A/B test iklan &amp; optimasi mingguan",
                      "Laporan 2 mingguan", "Laporan real-time yang bisa dicek kapan saja"]),
 }
+STORAGE_GB = 5_000             # tambahan storage di atas 5 GB, per GB per bulan (Cloudflare)
 ADS_SETUP = 3_000_000          # sekali bayar
 ADS_CRM = 750_000              # add-on CRM Venturo + AI Agent, per bulan
 ADS_KREDIT = 3_000_000         # gratis kredit iklan Google untuk semua paket
@@ -136,15 +137,21 @@ def hitung(d):
 
 
 def langganan(d):
-    """Tabel Layanan Berlangganan Bulanan (di luar Total Investasi) untuk Jasa Google Ads + add-on CRM."""
+    """Tabel Layanan Berlangganan Bulanan (di luar Total Investasi): Jasa Google Ads + add-on CRM, tambahan storage."""
+    rows = []
     ga = d.get("google_ads")
-    if not ga: return ""
-    a = ADS[ga["paket"]]
-    rows = [(f'Jasa Google Ads — Paket {a["nama"]}', f'Pengelolaan iklan dengan budget hingga {jt(a["budget"])}/bulan (budget iklan dibayar terpisah ke Google)', a["harga"])]
-    if ga.get("crm"):
-        rows.append(("Add-on CRM Venturo + AI Agent", "Kelola lead dari iklan dan WhatsApp dalam satu dashboard", ADS_CRM))
-    tr = "".join(f'<tr><td><b style="font-weight:600">{n}</b><span class="d">{k}</span></td><td style="white-space:nowrap">Mulai iklan aktif<br>per bulan</td><td class="r">{rp(v)}<br><span style="color:var(--subtle);font-size:8pt">/bulan</span></td></tr>' for n, k, v in rows)
-    tot = sum(r[2] for r in rows)
+    if ga:
+        a = ADS[ga["paket"]]
+        rows.append((f'Jasa Google Ads — Paket {a["nama"]}', f'Pengelolaan iklan dengan budget hingga {jt(a["budget"])}/bulan (budget iklan dibayar terpisah ke Google)', "Mulai iklan aktif", a["harga"]))
+        if ga.get("crm"):
+            rows.append(("Add-on CRM Venturo + AI Agent", "Kelola lead dari iklan dan WhatsApp dalam satu dashboard", "Mulai iklan aktif", ADS_CRM))
+    gb = d.get("tambahan_storage_gb")
+    if gb:
+        assert int(gb) == gb and gb > 0, "tambahan_storage_gb harus bilangan bulat GB"
+        rows.append((f"Tambahan Storage {gb} GB", f"Kapasitas di atas storage 5 GB paket, {rp(STORAGE_GB)}/GB/bulan menggunakan Cloudflare", "Mulai go-live", gb * STORAGE_GB))
+    if not rows: return ""
+    tr = "".join(f'<tr><td><b style="font-weight:600">{n}</b><span class="d">{k}</span></td><td style="white-space:nowrap">{w}<br>per bulan</td><td class="r">{rp(v)}<br><span style="color:var(--subtle);font-size:8pt">/bulan</span></td></tr>' for n, k, w, v in rows)
+    tot = sum(r[3] for r in rows)
     tr += f'<tr class="sub"><td colspan="2">Total per bulan</td><td class="r">{rp(tot)}</td></tr>' if len(rows) > 1 else ""
     return (f'<div class="keep"><h3 style="font-size:10.5pt;margin:5mm 0 2mm">Layanan Berlangganan Bulanan <small style="font-weight:500;color:var(--subtle);font-size:8.5pt;margin-left:2mm">Di luar Total Investasi</small></h3>\n'
             f'<table class="cost"><thead><tr><th>Layanan</th><th>Periode</th><th class="r">Harga</th></tr></thead><tbody>{tr}</tbody></table></div>\n')
@@ -168,7 +175,7 @@ def penawaran(d):
         "Copywriting: naskah persuasif yang mengajak pengunjung menghubungi Klien",
         "Uji coba &amp; go-live: cek kecepatan, keamanan, dan tampilan, lalu tim Klien diajari mengelola website"]
     cms = CMS[d["paket"]] + ["Kepemilikan: CMS adalah platform milik Venturo; seluruh konten website (teks, foto, dan data) milik Klien dan dapat diekspor sewaktu-waktu"]
-    host = ["Hosting dengan kapasitas penyimpanan 5 GB",
+    host = [f"Hosting dengan kapasitas penyimpanan 5 GB; tambahan storage bila dibutuhkan {rp(STORAGE_GB)}/GB/bulan menggunakan Cloudflare",
             "Domain didaftarkan atas nama Klien, termasuk sertifikat SSL",
             "Update sistem dan backup berkala",
             "Dukungan teknis melalui WhatsApp pada hari dan jam kerja"]
@@ -215,7 +222,7 @@ def penawaran(d):
   <li>Waktu pengerjaan dihitung sejak {"pembayaran" if d.get("bayar_lunas") else "Down Payment"} diterima dan materi konten dari Klien (logo, foto, dan informasi bisnis) lengkap; website go-live setelah {"pembayaran" if d.get("bayar_lunas") else "pelunasan"} diterima.</li>
   <li>Apabila Klien tidak melakukan pembayaran sesuai jadwal, maka seluruh aktivitas layanan berhak dihentikan sementara.</li>
   <li>Perpanjangan tahunan ditagihkan 30 (tiga puluh) hari sebelum tanggal jatuh tempo mulai tahun ke-2 dan berlanjut setiap tahun hingga Klien menghentikannya dengan pemberitahuan tertulis sebelum tanggal jatuh tempo.</li>
-{"  <li>Layanan berlangganan bulanan (Jasa Google Ads" + (" dan add-on CRM" if d["google_ads"].get("crm") else "") + ") ditagihkan setiap bulan mulai iklan aktif dan berlanjut hingga salah satu pihak menghentikannya dengan pemberitahuan tertulis 30 (tiga puluh) hari sebelumnya. Budget iklan dibayarkan Klien langsung ke Google dan tidak termasuk dalam tagihan Venturo.</li>" + chr(10) if d.get("google_ads") else ""}</ul>
+{"  <li>Tambahan storage ditagihkan setiap bulan mulai go-live sesuai kapasitas yang disepakati, dan dapat dinaikkan atau dihentikan dengan pemberitahuan tertulis.</li>" + chr(10) if d.get("tambahan_storage_gb") else ""}{"  <li>Layanan berlangganan bulanan (Jasa Google Ads" + (" dan add-on CRM" if d["google_ads"].get("crm") else "") + ") ditagihkan setiap bulan mulai iklan aktif dan berlanjut hingga salah satu pihak menghentikannya dengan pemberitahuan tertulis 30 (tiga puluh) hari sebelumnya. Budget iklan dibayarkan Klien langsung ke Google dan tidak termasuk dalam tagihan Venturo.</li>" + chr(10) if d.get("google_ads") else ""}</ul>
 <div class="bank"><span>Rekening pembayaran</span><span><b>BCA 3680332222</b> a.n. PT Venturo Pro Indonesia</span></div>
 <table class="cost">
   <thead><tr><th>Periode Kerja</th><th>Termin</th><th>Tgl Invoice</th><th class="r">Nominal</th></tr></thead>
@@ -226,7 +233,7 @@ def penawaran(d):
     bat = ["Biaya transaksi payment gateway dan biaya pengiriman (ongkir) dari penyedia pihak ketiga",
            "Akomodasi dan transportasi untuk meeting di luar Malang",
            f'Halaman atau fitur di luar isi Paket {p["nama"]}, yang akan diajukan dalam penawaran terpisah setelah disetujui Klien',
-           "Penambahan kapasitas penyimpanan di atas 5 GB sesuai ketentuan dalam Service Agreement"] + list(d.get("batasan", []))
+           f"Tambahan storage di atas 5 GB: {rp(STORAGE_GB)}/GB/bulan menggunakan Cloudflare, diterapkan setelah disetujui Klien sesuai ketentuan dalam Service Agreement"] + list(d.get("batasan", []))
     if d.get("google_ads"):
         a = ADS[d["google_ads"]["paket"]]
         bat += ["Budget iklan (biaya klik dan tayang) yang dibayarkan Klien langsung ke Google",
