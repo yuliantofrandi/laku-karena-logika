@@ -22,7 +22,7 @@ Log unggahan disimpan di lokasi tetap ~/.venturo/proposal-upload.json (ubah deng
 karena wrangler tidak bisa menampilkan isi bucket dan revisi lama dikenali dari log ini.
 Auth: login wrangler (`npx wrangler@4 login`) atau env CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID.
 """
-import argparse, datetime, json, os, re, shutil, subprocess, sys, tempfile, urllib.request
+import argparse, datetime, difflib, json, os, re, shutil, subprocess, sys, tempfile, urllib.request
 
 # Kode project semestinya huruf & angka saja; tanda hubung tetap diterima (non-greedy sampai -<Tahun>-<Rev>).
 POLA = re.compile(r"^(VEN-([A-Za-z0-9-]+?)-(\d{4})-(\d{3}))(|-Lampiran-Estimasi|-Lampiran-Rincian-Biaya|-Service-Agreement-Website|-Service-Agreement-Onsite|-Service-Agreement-Project|-Service-Agreement)\.pdf$")
@@ -36,6 +36,8 @@ JENIS = {"": "Penawaran Layanan", "-Lampiran-Estimasi": "Lampiran Estimasi Fitur
          "-Service-Agreement-Onsite": "Service Agreement Onsite Engineer",
          "-Service-Agreement-Project": "Service Agreement Dedicated Project"}
 LOG = os.environ.get("PROPOSAL_UPLOAD_LOG", os.path.expanduser("~/.venturo/proposal-upload.json"))
+# Teks tiap revisi yang diunggah, untuk merangkum perubahan revisi berikutnya di pesan WA
+TEKS = os.environ.get("PROPOSAL_UPLOAD_TEKS", os.path.join(os.path.dirname(LOG), "proposal-teks"))
 LOG_LAMA = ".proposal-upload.json"          # lokasi lama (di folder PDF), tetap dibaca untuk migrasi
 BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus",
          "September", "Oktober", "November", "Desember"]
@@ -109,8 +111,9 @@ def susun(a):
     model = ("Paket Website" if web(lengkap[nomor]) else "Onsite Engineer" if onsite(lengkap[nomor]) else
              "Dedicated Project" if proyek_ded(lengkap[nomor]) else
              "Dedicated Team" if lengkap[nomor]["L"][0] == "-Lampiran-Rincian-Biaya" else "Managed Service")
+    lain = {k: {JENIS[akh]: path for akh, path in v.values()} for k, v in lengkap.items() if k != nomor and int(k[-3:]) < int(rev)}
     return {"nomor": f"VEN/{prj}/{thn}/{rev}", "nomor_file": nomor, "kunci_proyek": kunci_proyek, "model": model,
-            "bucket": getattr(a, "bucket", "proposal"), "objek": objek, "hapus_revisi_lama": hapus}
+            "bucket": getattr(a, "bucket", "proposal"), "objek": objek, "hapus_revisi_lama": hapus, "set_lain": lain}
 
 
 # ---------- teks PDF ----------
@@ -171,6 +174,42 @@ def fmt(d):
     return f"{d.day} {BULAN[d.month - 1]} {d.year}"
 
 
+def baris_teks(t):
+    """Baris bermakna saja: tanpa footer (paraf, nomor halaman) dan spasi ganda."""
+    out = []
+    for x in t.splitlines():
+        x = re.sub(r"\s+", " ", x).strip()
+        if x and not re.search(r"^(Paraf |Halaman \d+ dari \d+)|Paraf Venturo|Paraf Klien", x):
+            out.append(x)
+    return out
+
+
+def revisi_sebelumnya(r, teks):
+    """Cari revisi sebelumnya project ini (arsip teks unggahan, lalu file di folder) dan bandingkan per dokumen.
+    Mengembalikan (nomor revisi sebelumnya, sumber, {jenis: ["- baris lama", "+ baris baru", ...]}, baris berangka Rp yang berubah)
+    atau (None, None, {}, [])."""
+    rev = int(r["nomor_file"][-3:]); lama = None
+    if os.path.isdir(TEKS):
+        cal = [d for d in os.listdir(TEKS) if d.startswith(r["kunci_proyek"] + "-") and d[-3:].isdigit() and int(d[-3:]) < rev]
+        if cal:
+            n = max(cal, key=lambda d: int(d[-3:])); dirp = os.path.join(TEKS, n)
+            lama = (n, "arsip unggahan", {f[:-4]: open(os.path.join(dirp, f)).read() for f in os.listdir(dirp) if f.endswith(".txt")})
+    if not lama and r["set_lain"]:
+        n = max(r["set_lain"], key=lambda k: int(k[-3:]))
+        lama = (n, "file di folder", {j: teks_pdf(pth) for j, pth in r["set_lain"][n].items()})
+    if not lama:
+        return None, None, {}, []
+    n, sumber, tl = lama
+    beda, biaya = {}, []
+    for j, t in teks.items():
+        if j not in tl: continue
+        d = [x for x in difflib.unified_diff(baris_teks(tl[j]), baris_teks(t), lineterm="", n=0)
+             if x[:1] in "+-" and not x.startswith(("+++", "---"))]
+        if d: beda[j] = d[:120] + (["… (dipotong)"] if len(d) > 120 else [])
+        biaya += [x for x in d if "Rp" in x]          # perubahan harga tidak pernah ikut terpotong
+    return n, sumber, beda, biaya
+
+
 def info(a):
     r = susun(a)
     teks = {o["jenis"]: teks_pdf(o["file"]) for o in r["objek"]}
@@ -186,6 +225,12 @@ def info(a):
            "ada_diskon": any(temuan.values()),
            "kata_diskon": {j: v for j, v in temuan.items() if v},
            "url": [o["url"] for o in r["objek"]]}
+    n, sumber, beda, biaya = revisi_sebelumnya(r, teks)
+    out["revisi_sebelumnya"] = n
+    if n:
+        out["sumber_pembanding"] = sumber
+        out["perubahan_biaya"] = biaya
+        out["perubahan"] = beda   # rangkum 2–4 poin untuk pesan WA (SKILL.md §5)
     if tgl:
         mk = mulai_kerja(utama, tgl); batas = tgl + datetime.timedelta(days=14)
         out["mulai_kerja"] = fmt(mk) if mk else None
@@ -242,6 +287,9 @@ def unggah(a):
     for k in r["hapus_revisi_lama"]:
         wr("delete", f"{r['bucket']}/{k}")
         print(f"hapus   {k}")
+    arsip = os.path.join(TEKS, r["nomor_file"]); os.makedirs(arsip, exist_ok=True)
+    for o in r["objek"]:
+        open(os.path.join(arsip, o["jenis"] + ".txt"), "w").write(teks_pdf(o["file"]))
     log = baca_log([o["file"] for o in r["objek"]])
     log[r["kunci_proyek"]] = {"nomor": r["nomor_file"], "bucket": r["bucket"],
                              "objek": [o["kunci"] for o in r["objek"]], "url": [o["url"] for o in r["objek"]]}
