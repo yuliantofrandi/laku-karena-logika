@@ -83,6 +83,7 @@ Siapa masuk fase mana:
 - **Pajak** — harga selalu nett; kalimat baku di Pembayaran (sudah di build.py): *"Seluruh harga bersifat nett. Venturo belum berstatus Pengusaha Kena Pajak (PKP), sehingga tidak memungut PPN. PPh 23 ditanggung Klien."* Berlaku juga untuk BUMN/BUMD dan brief yang meminta "harga termasuk pajak". **Jangan** tulis "PPN tidak ditagihkan" dan **jangan** ada baris PPN. ⚠️ Bila Venturo sudah PKP, tinjau ulang.
 - **Diskon**: hanya bila pemilik menyebutnya (`diskon = {nama, nilai}`). Diskon ke target harga bulanan: **diskon = (tarif bulanan − target bulanan) × orang × bulan**; nama baris transparan, mis. "Diskon khusus (Rp… per bulan × n bulan)". Tarif per fase tetap normal, diskon tampil sebagai baris tersendiri sebelum Total Investasi. build.py menyebar diskon rata ke termin **dulu**, baru DP persentase dihitung dari termin setelah diskon; label termin tidak diberi "(setelah diskon)". Tanpa diskon, tabel langsung ditutup **Total Investasi** (tanpa baris TOTAL).
 - **Perjalanan dinas** (klien di luar Malang) dianggarkan sebagai grup baris di Rincian Biaya: tiket PP Rp3.500.000 × orang × kali; penginapan Rp3.000.000 × **kamar** (orang ÷ 2, dibulatkan ke atas) × malam; **uang saku bulanan** Rp3.000.000 × orang × bulan kunjungan (bukan per kunjungan). Ditagih rata di termin bulan kunjungan (umumnya Go-Live dan bulan pertama Hypercare). Batasan otomatis memuat "Perjalanan dinas di luar yang telah dianggarkan".
+- **Server yang termasuk harga** (mis. "sudah termasuk server 1 minggu"): `server = [{nama, ket, tarif, bulan, fase}]` — tarif bulanan dari `references/venturo-cloud.md` × durasi (kelipatan ¼ bulan); tampil sebagai grup **Server** di Rincian Biaya sehingga biayanya terlihat, masuk Total Investasi, ditagih di termin bulan akhir fase `fase`. Batasan otomatis "Server di luar periode yang tercantum pada Rincian Biaya", SA menyebut server disediakan Venturo selama periode itu. Pakai `venturo_cloud: null` bersamaan.
 - **Server**: bila brief mewajibkan **on-premise**, `venturo_cloud` = null → Venturo Cloud dan kotak pilihan server hilang, Batasan memuat server Testing/UAT & Production (OS, lisensi, domain, SSL) disediakan Klien; Development & staging memakai ekosistem Venturo. Selain itu tawarkan Venturo Cloud (`references/venturo-cloud.md`).
 
 ## 4. Fase & fitur
@@ -105,15 +106,15 @@ Pola fase standar: 1 Requirement Analysis & System Design · 2 Fondasi Data & Pl
 **Penawaran** (satu dokumen; nomor bagian diberikan otomatis berurutan):
 1. **Alur Sistem** — diagram swimlane dari `alur` (wajib, dicek build.py), muat di halaman 1 setelah hero; aturan di bawah.
 2. **Lingkup Pekerjaan & Timeline** (mulai halaman baru) — tabel per fase: lingkup | periode, durasi, orang.
-3. **Rencana Kerja & Fitur per Fase** — list fitur per fase: Kode | Fitur / Pekerjaan + ringkasan (halaman baru hanya bila `rencana_halaman_baru: true`).
+3. **Rencana Kerja & Fitur per Fase** — list fitur per fase: Fitur / Pekerjaan + ringkasan, **tanpa kolom Kode** (item `fitur` = `[judul, ringkasan]`; format lama `[kode, judul, ringkasan]` tetap diterima, kodenya tidak ditampilkan). Halaman baru hanya bila `rencana_halaman_baru: true`.
 4. **Komposisi Tim & Peran** — Posisi | Level & Skema | Alokasi Maks. | Peran.
-5. **Alokasi Tim per Fase** — matriks Posisi × F1…Fn, "–" bila tidak terlibat, baris Durasi dan Total Tim.
-6. **Komponen Biaya per Orang** — seluruh pricelist Senior/Intermediate × Long/Short Term (`tampilkan_semua_tarif: false` untuk menyembunyikan level yang tidak dipakai), kotak "You Don’t Need to Manage", dan tabel Paket Maintenance bila ada Annual Support; dibungkus utuh agar judul tidak terpisah dari tabel.
-7. **Rincian Biaya** — satu tabel Posisi | Tarif/Bulan | Orang | Bulan | Total; grup Engineering Kick-off → Fase 1…n → Perjalanan Dinas → **Total Investasi**; kotak **Satuan** dan **"Sudah termasuk dalam biaya"** (merujuk bagian Komponen Biaya per Orang); [Layanan Berlangganan Bulanan bila Venturo Cloud].
-8. **Pembayaran** — kalimat pajak baku, Kick-off sebagai Down Payment, tagihan akhir bulan + H+14, tabel termin per bulan kalender, **Total Pembayaran**.
-9. **Batasan dan Pengecualian** — spesifik brief + server + perjalanan + lembur atas permintaan percepatan + perubahan scope/timeline.
-10. **Asumsi & Catatan** — komposisi dapat disesuaikan, Kick-off proporsional, posisi Short Term + durasi, fleksibilitas urutan fitur, `asumsi` dari data.
-11. **Persetujuan** — boleh pindah utuh ke halaman berikutnya asal tidak terpotong.
+   *(Tidak ada bagian Alokasi Tim per Fase: jumlah orang per fase sudah tercermin di Lingkup Pekerjaan & Timeline.)*
+5. **Komponen Biaya per Orang** — seluruh pricelist Senior/Intermediate × Long/Short Term (`tampilkan_semua_tarif: false` untuk menyembunyikan level yang tidak dipakai), kotak "You Don’t Need to Manage", dan tabel Paket Maintenance bila ada Annual Support; dibungkus utuh agar judul tidak terpisah dari tabel.
+6. **Rincian Biaya** — satu tabel Posisi | Tarif/Bulan | Orang | Bulan | Total; grup Engineering Kick-off → Fase 1…n → Perjalanan Dinas → **Server** (bila ada) → **Total Investasi**; kotak **Satuan** dan **"Sudah termasuk dalam biaya"** (merujuk bagian Komponen Biaya per Orang); [Layanan Berlangganan Bulanan bila Venturo Cloud].
+7. **Pembayaran** — kalimat pajak baku, Kick-off sebagai Down Payment, tagihan akhir bulan + H+14, tabel termin per bulan kalender, **Total Pembayaran**.
+8. **Batasan dan Pengecualian** — spesifik brief + server + perjalanan + lembur atas permintaan percepatan + perubahan scope/timeline.
+9. **Asumsi & Catatan** — komposisi dapat disesuaikan, Kick-off proporsional, posisi Short Term + durasi, fleksibilitas urutan fitur, `asumsi` dari data.
+10. **Persetujuan** — boleh pindah utuh ke halaman berikutnya asal tidak terpotong.
 
 **Aturan Alur Sistem** (sama dengan proposal-managed; sebelum melihat biaya, klien harus paham dulu alur software yang akan dibangun):
 - `alur = {judul, pengantar, lajur, langkah, catatan}`.
@@ -125,7 +126,7 @@ Pola fase standar: 1 Requirement Analysis & System Design · 2 Fondasi Data & Pl
 **Service Agreement**: Pasal 3 "berdasarkan posisi, alokasi waktu (penuh waktu, ½ orang, atau ¼ orang), dan fase pengerjaan" + rujukan ke Penawaran Layanan (tanpa Lampiran); Pasal 14 keterlambatan karena Venturo → perbaikan/tambah sumber daya tanpa biaya, karena Klien → target baru dan biaya bulanan tetap berjalan (dasar "Jaminan target"); Pasal 8 & 17 menyesuaikan Venturo Cloud/on-premise. Isi SA adalah dokumen hukum — perubahan pasal lain dikonfirmasi ke pengguna.
 
 ## 6. Langkah kerja
-1. Baca brief → susun `data.json` (salin `assets/contoh-data.json`): klien, `alur` (diagram Alur Sistem), posisi + peran, fase + lingkup + fitur + alokasi, perjalanan dinas, batasan, server, `cek_tidak_boleh_ada` (nama klien contoh, "Pimpinan", dll.).
+1. Baca brief → susun `data.json` (salin `assets/contoh-data.json`): klien, `alur` (diagram Alur Sistem), posisi + peran, fase + lingkup + fitur + alokasi, perjalanan dinas, batasan, server (`server` bila termasuk harga, atau `venturo_cloud`), `cek_tidak_boleh_ada` (nama klien contoh, "Pimpinan", dll.).
 2. `python3 <folder skill ini>/scripts/build.py data.json <output>/src` — perbaiki data bila ada assert yang gagal.
 3. Render (nomor dokumen `VEN/<Project>/<Tahun>/<Rev>`, `<Project>` huruf & angka saja, nama file tanpa spasi):
 ```bash
