@@ -134,6 +134,11 @@ def hitung(d):
         qty = math.ceil(it["orang"] / 2) if it["jenis"] == "penginapan" else it["orang"]
         items.append(dict(it, tarif=tarif, qty=qty, total=tarif * qty * it["unit"]))
     travel = sum(i["total"] for i in items)
+    # server (mis. Venturo Cloud selama masa pakai tertentu) masuk Rincian Biaya & Total Investasi,
+    # ditagih di bulan akhir fase yang disebut ("fase": n)
+    srv = [dict(x, total=x["tarif"] * x["bulan"]) for x in (d.get("server") or [])]
+    for x in srv: assert 1 <= x["fase"] <= len(fase), f"server {x['nama']}: fase {x['fase']} tidak ada"
+    d["_server"] = srv
     # termin per bulan kalender
     bulan = {}
     for f in fase:
@@ -144,21 +149,25 @@ def hitung(d):
             b["biaya"] += sum(p["tarif"] * a * 0.25 for p, a, _ in f["baris"])
             if f["no"] not in b["fase"]: b["fase"].append(f["no"])
             b["annual"] = b["annual"] or bool(f.get("annual_support"))
+    for x in srv:
+        y, m, _ = slot_info(fase[x["fase"] - 1]["s1"])
+        bulan[(y, m)]["server"] = bulan[(y, m)].get("server", 0) + x["total"]
     tagih = [tuple(map(int, x.split("-"))) for x in tr.get("bulan_tagih", [])]
     for k in tagih: assert k in bulan, f"bulan tagih perjalanan {k} di luar periode"
     termin, nt, nm = [], 0, 0
     for (y, m) in sorted(bulan):
         b = bulan[(y, m)]
-        nominal = b["biaya"] + (travel / len(tagih) if (y, m) in tagih else 0)
+        nominal = b["biaya"] + (travel / len(tagih) if (y, m) in tagih else 0) + b.get("server", 0)
         if b["annual"] and len(b["fase"]) == 1:
             nm += 1; label = f"Maintenance {nm}"
         else:
             nt += 1
             fs = b["fase"]; label = f"Termin {nt} – Fase " + (" &amp; ".join(map(str, fs)) if len(fs) > 1 else str(fs[0]))
             if (y, m) in tagih: label += " + perjalanan dinas"
+            if b.get("server"): label += " + server"
         per = periode(min(b["slot"]), max(b["slot"])); inv = periode_bulan(y, m)[1]
         termin.append((per, label, inv, nominal))
-    total = kick + sum(f["biaya"] for f in fase) + travel
+    total = kick + sum(f["biaya"] for f in fase) + travel + sum(x["total"] for x in srv)
     assert abs(total - (kick + sum(t[3] for t in termin))) < 1, "Total Investasi ≠ Total Pembayaran"
     return fase, kick, items, travel, termin, total
 
@@ -213,7 +222,7 @@ def penawaran(d, fase, kick, items, travel, termin, total):
 </table>
 <p class="note" style="color:var(--muted)">{e(d.get("catatan_lingkup", "Rincian fitur per fase tercantum di bagian Rencana Kerja & Fitur per Fase."))} Urutan fitur dapat disesuaikan dengan prioritas Klien selama total alokasi tim pada fase tersebut tetap.</p>
 '''
-    h += L["rencana"] + L["komposisi"] + L["alokasi"] + L["komponen"]
+    h += L["rencana"] + L["komposisi"] + L["komponen"]   # alokasi per fase sudah tercermin di Lingkup & Timeline
     # 2. Rincian biaya
     def row(nama, tarif, orang, bulan, tot):
         return (f'<tr><td>{nama}</td><td class="r">{rp(tarif)}</td><td class="c">{orang}</td>'
@@ -229,6 +238,9 @@ def penawaran(d, fase, kick, items, travel, termin, total):
         tr = d["perjalanan"]
         body += '<tbody style="break-inside:avoid">' + grp("Perjalanan Dinas", e(tr["judul"]) + "; kolom Bulan = jumlah unit") + "".join(
             row(e(i["nama"]), i["tarif"], frac(i["qty"]), frac(i["unit"]), i["total"]) for i in items) + "</tbody>"
+    if d.get("_server"):
+        body += '<tbody style="break-inside:avoid">' + grp("Server", "masuk Total Investasi") + "".join(
+            row(f'{e(x["nama"])}<span class="d">{e(x.get("ket", ""))}</span>', x["tarif"], "–", frac(x["bulan"]), x["total"]) for x in d["_server"]) + "</tbody>"
     if d.get("diskon"):
         body += f'<tbody><tr class="sub"><td colspan="4">Total</td><td class="r">{rp(total)}</td></tr><tr class="sub disc"><td colspan="4">{e(d["diskon"]["nama"])}</td><td class="r">– {rp(d["diskon"]["nilai"])}</td></tr></tbody>'
         total_akhir = total - d["diskon"]["nilai"]
@@ -290,7 +302,9 @@ def penawaran(d, fase, kick, items, travel, termin, total):
 '''
     # 4. Batasan
     bat = list(d.get("batasan", []))
-    if vc:
+    if d.get("_server"):
+        bat.insert(0, "Server di luar periode yang tercantum pada Rincian Biaya, serta domain khusus permintaan Klien")
+    elif vc:
         bat.insert(0, "Server production di luar Venturo Cloud (apabila Klien memilih menyediakan server sendiri), serta domain")
     else:
         bat.insert(0, f"Server, perangkat keras, sistem operasi, jaringan, lisensi perangkat lunak pendukung, domain, dan sertifikat SSL untuk environment Testing/UAT dan Production disediakan {k['singkatan']} (on-premise). Environment Development dan staging memakai ekosistem Venturo")
@@ -565,12 +579,13 @@ def bagian_lampiran(d, fase):
 '''
     pb = d.get("rencana_halaman_baru", False)
     h += "<!--@rencana-->"
-    h += f'<h2 style="{"break-before:page" if pb else "break-after:avoid"}"><i>#</i>Rencana Kerja &amp; Fitur per Fase</h2>\n<p style="margin:0 0 2mm;color:var(--muted)">{e(d.get("catatan_kode", "Kode F dan NF mengikuti dokumen kebutuhan Klien; LP merujuk butir Lingkup Pekerjaan."))}</p>\n'
+    h += f'<h2 style="{"break-before:page" if pb else "break-after:avoid"}"><i>#</i>Rencana Kerja &amp; Fitur per Fase</h2>\n'
     for f in fase:
-        rows = "".join(f'<tr><td style="white-space:nowrap"><b>{e(k)}</b></td><td><b>{e(j)}</b><span class="d">{e(r)}</span></td></tr>' for k, j, r in f.get("fitur", []))
+        # item fitur: [judul, ringkasan] atau [kode, judul, ringkasan] (kode tidak ditampilkan)
+        rows = "".join(f'<tr><td><b>{e(x[-2])}</b><span class="d">{e(x[-1])}</span></td></tr>' for x in f.get("fitur", []))
         h += (f'<div style="margin-bottom:4mm"><h3 style="font-size:10.5pt;margin:4mm 0 1mm;break-after:avoid"><span class="ph">Fase {f["no"]}</span> · {e(f["nama"])} '
               f'<small style="font-weight:500;color:var(--subtle);font-size:8.5pt;margin-left:2mm">{per_f(f)} · {dur_f(f)} · {tim_f(f)}</small></h3>\n'
-              f'<table class="sm" style="break-inside:auto"><thead><tr><th style="width:16mm">Kode</th><th>Fitur / Pekerjaan</th></tr></thead><tbody>{rows}</tbody></table></div>\n')
+              f'<table class="sm" style="break-inside:auto"><thead><tr><th>Fitur / Pekerjaan</th></tr></thead><tbody>{rows}</tbody></table></div>\n')
     st = [p for p in pos if p["skema"] == "Short Term"]
     st_txt = "; ".join(f'{e(p["nama"])} ({frac(p["rentang"])} bulan)' for p in st) or "tidak ada"
     h += "<!--@asumsi-->"
@@ -595,7 +610,8 @@ def sla(d):
            "ALAMAT": garis(k.get("alamat")), "TAHUN": d["tanggal"].split()[-1],
            "TTD_NAMA": e(k.get("ttd_nama") or blank), "TTD_JABATAN": e(k.get("ttd_jabatan") or blank),
            "TTD_NAMA_TD": td(k.get("ttd_nama")), "TTD_JABATAN_TD": td(k.get("ttd_jabatan")),
-           "PRODUCTION_VC": ", atau melalui layanan Venturo Cloud apabila dipilih Klien pada Penawaran Layanan." if vc else ".",
+           "PRODUCTION_VC": (", kecuali selama periode yang tercantum pada Rincian Biaya Penawaran Layanan, di mana server disediakan Venturo melalui Venturo Cloud." if d.get("server")
+                             else ", atau melalui layanan Venturo Cloud apabila dipilih Klien pada Penawaran Layanan." if vc else "."),
            "TERMINASI_VC": "<li>Penghentian Venturo Cloud mengikuti ketentuan pemberitahuan 30 (tiga puluh) hari sebagaimana diatur dalam Penawaran Layanan.</li>" if vc else ""}
     for kk, v in isi.items():
         assert "{{" + kk + "}}" in s, kk
