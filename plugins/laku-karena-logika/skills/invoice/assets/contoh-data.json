@@ -1,0 +1,35 @@
+{
+  "nomor": "INV/CB-01-202612/0005",
+  "tanggal": "2026-12-08",
+  "file": "Invoice Termin 2-3 - VEN-DataSaham-2026-001",
+  "kontrak": "VEN/DataSaham/2026/001",
+  "klien": {
+    "nama": "PT Nextive Harapan Gemilang",
+    "up": "Bapak Wisnu",
+    "telp": "0812-9783-0921"
+  },
+  "item": [
+    {
+      "judul": "Langganan Data Saham Realtime",
+      "periode": "Periode 8 Des 2026 s.d. 7 Feb 2027 (2 bulan)",
+      "deskripsi": "Data saham dikirim setiap detik melalui WebSocket ke server lokal Klien selama jam perdagangan bursa, beserta pemantauan aliran data oleh tim Venturo.",
+      "qty": 2,
+      "harga": 5000000
+    },
+    {
+      "judul": "Langganan Tuai Auto Order (1 akun)",
+      "periode": "Periode 8 Des 2026 s.d. 7 Feb 2027 (2 bulan)",
+      "deskripsi": "Akses Tuai yang terhubung dengan akun Stockbit Klien; analisa dan eksekusi order dapat dijalankan melalui terminal.",
+      "qty": 2,
+      "harga": 1000000
+    },
+    {
+      "judul": "Bonus Data Saham Historis 2 Bulan",
+      "periode": "Periode 8 Okt 2026 s.d. 7 Des 2026",
+      "deskripsi": "Gratis 1 bulan data historis untuk setiap 1 bulan langganan data; dikirim ke server lokal Klien sebagai data awal.",
+      "qty": 2,
+      "harga": 1500000,
+      "gratis": true
+    }
+  ]
+}
