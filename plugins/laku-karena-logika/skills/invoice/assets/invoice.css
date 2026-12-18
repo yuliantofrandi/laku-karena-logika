@@ -1,0 +1,49 @@
+@font-face{font-family:M;src:url(fonts/montserrat-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:M;src:url(fonts/montserrat-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:M;src:url(fonts/montserrat-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:M;src:url(fonts/montserrat-latin-700-normal.woff2);font-weight:700}
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+body{margin:0;font-family:M,sans-serif;color:#1f2937;font-size:10.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;padding:10mm 14mm}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{height:40px;display:block}
+.title{text-align:right}
+.title h1{margin:0;font-size:18pt;line-height:1;letter-spacing:1px;font-weight:700;color:#374151}
+.title h1 .no{display:block;margin-top:5px;font-size:10pt;font-weight:600;letter-spacing:.3px;color:#6b7280}
+.parties{display:grid;grid-template-columns:1fr 1fr;gap:14mm;margin-top:6mm}
+.parties h3,.bank h3{margin:0 0 6px;font-size:11pt;font-weight:600;padding-bottom:6px;border-bottom:2px solid #1f2937}
+.parties p{margin:3px 0;font-size:9.5pt;line-height:1.45}
+.parties .nowrap{white-space:nowrap}
+table.items{width:100%;border-collapse:collapse;margin-top:6mm;font-size:9.5pt}
+.items thead th{background:#e5e7eb;color:#6b7280;font-weight:600;text-align:left;padding:9px 12px}
+.items thead th.r{text-align:right}
+.items td{vertical-align:top}
+.items td.r{text-align:right;white-space:nowrap}
+.row td{padding:14px 12px 16px}
+.row + .row td{border-top:1px solid #e5e7eb}
+.row b.j{font-weight:600}
+.ref{display:block;margin-top:3px;font-size:8.5pt;font-weight:500;color:#374151}
+.desc{display:block;margin-top:5px;color:#6b7280;font-size:8.5pt;line-height:1.6}
+.calc{display:block;margin-top:3px;font-size:8pt;color:#6b7280}
+.coret{color:#9ca3af}
+.gratis{display:block;color:#15803d;font-weight:700}
+.total td{background:#f3f4f6;font-weight:700;font-size:10.5pt;padding:10px 12px}
+.bottom{display:grid;grid-template-columns:1fr 46mm;gap:8mm;margin-top:6mm}
+.duetxt{margin:8px 0 0;font-size:9pt}
+.duetxt b{color:#b91c1c;font-weight:700}
+.payrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
+.bt{border-collapse:collapse;font-size:9pt}
+.bt td{padding:2.5px 0}
+.bt td:first-child{white-space:nowrap;padding-right:10px;color:#374151}
+.bt b{font-weight:700;letter-spacing:.4px}
+.qrs{flex:none;text-align:center}
+.qr{width:22mm;border:1px solid #e5e7eb;border-radius:6px;padding:3px;background:#fff}
+.qr img{display:block;width:100%}
+.cap{margin-top:3px;font-size:7.5pt;color:#6b7280}
+.sign{text-align:center;font-size:9.5pt}
+.sign .city{margin-bottom:6px}
+.sign .box{height:22mm;display:flex;align-items:center;justify-content:center}
+.sign img{height:20mm}
+.sign .n{font-weight:600}
+.sign .r{color:#6b7280}
