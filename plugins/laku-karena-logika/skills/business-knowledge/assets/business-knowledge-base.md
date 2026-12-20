@@ -1,7 +1,7 @@
 <!--
 Dokumen ini adalah SINGLE SOURCE OF TRUTH rancangan strategi produk
 software yang AKAN dikembangkan. Isinya selalu rancangan terkini — tidak menyimpan riwayat versi,
-tidak ada decision log. Riwayat hidup di git, bukan di sini.
+tidak ada decision log. Riwayat hidup di History dokumen Docs Venturo, bukan di sini.
 
 Skill hilir (brand-story-writer, company-profile-writer, content-ideator,
 blog-content-writer) membaca dokumen ini apa adanya.

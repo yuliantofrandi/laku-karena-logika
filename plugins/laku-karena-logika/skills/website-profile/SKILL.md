@@ -29,7 +29,7 @@ Dipakai berulang untuk **banyak produk dan bisnis** milik user, jadi semua atura
 
 Mengubah dokumen hulu menjadi website siap deploy (preset jasa: ganti BKB dengan company profile/rate card PDF):
 
-- **BKB** (`business-knowledge-base.md`, skill `business-knowledge`) → semua fakta: kapabilitas, harga, segmen, GAP, positioning.
+- **BKB** (dokumen "<Produk> — Business Knowledge Base" di Docs Venturo, koleksi BKB; skill `business-knowledge`) → semua fakta: kapabilitas, harga, segmen, GAP, positioning.
 - **Keyword plan** (`.xlsx`, skill `keyword-research`) → struktur: slug, title, meta, H1, keyword, isi wajib, link internal, nama kompetitor.
 
 Website = HTML statis + CSS inline, dirakit `scripts/build.py` (Python standar, tanpa dependensi) yang **sekaligus memeriksa aturan** di bawah. Bahasa deliverable: Indonesia.

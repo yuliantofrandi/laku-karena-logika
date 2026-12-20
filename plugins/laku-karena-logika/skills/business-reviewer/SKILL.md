@@ -1,6 +1,6 @@
 ---
 name: business-reviewer
-description: Menilai dan memberi SKOR pada Business Knowledge Base (BKB) satu produk SaaS, lalu menguji strateginya lawan lanskap kompetitor nyata (competitive analysis) dan menjawab apakah produk yang dirancang layak dijual serta positioningnya tepat untuk sukses di pasar — hanya dari file BKB dan riset segar, tanpa memakai riwayat sesi sebelumnya — semuanya sebagai satu laporan review, bukan mengedit BKB-nya. Pakai skill ini setiap kali user minta "review BKB", "nilai/skor BKB", "seberapa kuat positioning/strategi ini", "stress test", "analisa kompetitor", "competitive analysis", "battlecard", "cek apakah celah pasar kami beneran ada", atau ingin second opinion strategis atas dokumen BKB — bahkan tanpa menyebut kata "review", selama tujuannya menilai kualitas/keterandalan strategi produk, bukan menulis/merapikannya. Bedakan dari business-knowledge: skill ITU menulis & merapikan isi BKB (audit internal, anti-duplikasi) dan MENGEDIT file; skill INI berdiri di luar sebagai kritikus — read-only, keluarannya skor + temuan + competitive analysis, tidak menyentuh file kanonik. Ini lapisan Business Intelligence dari AI Marketing OS.
+description: Menilai dan memberi SKOR pada Business Knowledge Base (BKB) satu produk SaaS, lalu menguji strateginya lawan lanskap kompetitor nyata (competitive analysis) dan menjawab apakah produk yang dirancang layak dijual serta positioningnya tepat untuk sukses di pasar — hanya dari dokumen BKB di Docs Venturo dan riset segar, tanpa memakai riwayat sesi sebelumnya — semuanya sebagai satu laporan review yang ditampilkan langsung di chat (tanpa file .md), bukan mengedit BKB-nya. Pakai skill ini setiap kali user minta "review BKB", "nilai/skor BKB", "seberapa kuat positioning/strategi ini", "stress test", "analisa kompetitor", "competitive analysis", "battlecard", "cek apakah celah pasar kami beneran ada", atau ingin second opinion strategis atas dokumen BKB — bahkan tanpa menyebut kata "review", selama tujuannya menilai kualitas/keterandalan strategi produk, bukan menulis/merapikannya. Bedakan dari business-knowledge: skill ITU menulis & merapikan isi BKB (audit internal, anti-duplikasi) dan MENGEDIT file; skill INI berdiri di luar sebagai kritikus — read-only, keluarannya skor + temuan + competitive analysis, tidak menyentuh file kanonik. Ini lapisan Business Intelligence dari AI Marketing OS.
 ---
 
 # Business Strategist Reviewer
@@ -22,23 +22,26 @@ disusun dari tiga tugas dalam satu laporan:
    kompetitor yang lebih dalam daripada angka ringkas di BKB tinggal **di dalam
    laporan review ini** — bukan file terpisah.
 
-Skill ini **read-only** terhadap `business-knowledge-base.md`. Tidak pernah
+Skill ini **read-only** terhadap dokumen BKB. Tidak pernah
 mengedit BKB. Temuan yang layak mengubah BKB (mis. DNA yang harus turun
 level, harga yang perlu dikoreksi) ditulis sebagai **rekomendasi** — user menerapkannya lewat
 skill `business-knowledge`. Pembagian tugas ini disengaja: yang menilai
 tidak boleh sekaligus yang menulis.
 
-Lokasi repo produk tidak di-hardcode: pakai folder tempat user menyimpan
-produknya, atau working directory sesi ini kalau belum disebut.
+**Lokasi BKB**: Docs Venturo (docs.venturo.id, connector "Docs Venturo"),
+koleksi **BKB**, dokumen "<Produk> — Business Knowledge Base". Temukan dengan
+`list_documents` (query nama produk) lalu baca isinya dengan `fetch`. Bila
+pengguna memberi link docs.venturo.id, pakai link itu. Bila dokumennya belum
+ada di Docs, minta pengguna menyusunnya dulu lewat skill `business-knowledge`.
 
 ## Sumber penilaian: hanya BKB + pengetahuan & riset segar
 
 Tiap review berdiri sendiri. Satu-satunya masukan tentang produk adalah
-file `business-knowledge-base.md` yang dibaca dari disk saat itu. **Jangan
+dokumen BKB di Docs Venturo yang diambil (`fetch`) saat itu. **Jangan
 memakai:**
 - riwayat percakapan atau sesi sebelumnya, memori, atau ringkasan konteks;
-- laporan review lama (`review-strategi-*.md`), snapshot `sebelumnya/`,
-  atau file lain di folder produk;
+- laporan review lama, riwayat revisi (History) dokumen BKB, atau dokumen
+  lain di Docs;
 - BKB produk lain sebagai pembanding.
 
 Yang dibandingkan dengan BKB hanyalah **pengetahuanmu** tentang pasar,
@@ -68,8 +71,8 @@ diminta, bukan dokumen kanonik yang dirawat terus.
 
 ## Alur kerja
 
-1. **Baca ulang BKB dari disk**, setiap kali. User mengeditnya sendiri di
-   Obsidian — salinan di konteksmu bisa basi.
+1. **Ambil ulang BKB dari Docs Venturo** (`fetch`), setiap kali. User
+   mengeditnya sendiri di Docs — salinan di konteksmu bisa basi.
 2. **Skor tiap dimensi** memakai `references/rubrik-penilaian.md`. Baca rubrik
    dulu; jangan menilai dari ingatan. Tiap pengurangan poin harus menunjuk
    baris/section dan aturan yang dilanggar — skor tanpa alasan konkret tidak
@@ -121,8 +124,8 @@ diminta, bukan dokumen kanonik yang dirawat terus.
      melawan alternatif yang sebenarnya dipakai target (sering status quo).
    Tiap jawaban disertai alasan konkret yang merujuk section BKB dan hasil
    riset. Jangan netral demi sopan — kalau belum layak, katakan.
-5. **Susun laporan** dengan struktur di bawah. Sampaikan di chat. Simpan ke
-   file hanya kalau user minta (lihat "Menyimpan laporan").
+5. **Susun laporan** dengan struktur di bawah dan **tampilkan langsung di
+   chat** — tidak membuat file (lihat "Laporan hanya di chat").
 6. **Tutup dengan rekomendasi** yang bisa ditindak — mana yang harus diubah di
    BKB (dan di section mana), diurutkan dari yang paling mengubah strategi.
    Jangan mengedit BKB sendiri.
@@ -203,17 +206,18 @@ Judul: `Review BKB — <Produk> — <tanggal>`.
    analysis: 4 pemain lolos)." **Jangan** merekomendasikan menulis nama,
    harga, atau fitur kompetitor ke BKB.
 
-## Menyimpan laporan
+## Laporan hanya di chat
 
-Default: sampaikan laporan di chat, jangan buat file. Kalau user minta
-disimpan, tulis ke `<produk>/review-strategi-<YYYY-MM-DD>.md` — **bertanggal
-di nama file** supaya jelas ini snapshot penilaian, bukan dokumen kanonik yang
-dirawat. Jangan menimpa review lama; tiap review adalah berkas baru bertanggal.
-Jangan menaruhnya di `sebelumnya/` (itu untuk riwayat BKB, bukan review).
+Laporan review **selalu ditampilkan langsung di chat**, lengkap (verdict,
+skor, temuan, competitive analysis, sumber, rekomendasi). **Jangan membuat
+file `.md`** atau file lain untuk laporan, dan jangan menulisnya ke dokumen
+BKB. Bila pengguna secara eksplisit meminta laporan disimpan, tanyakan
+tujuannya (mis. dokumen terpisah bertanggal di Docs Venturo) — bukan file di
+disk.
 
 ## Yang tidak boleh dilakukan
 
-- **Mengedit `business-knowledge-base.md`.** Sekali pun untuk "sekalian
+- **Mengedit dokumen BKB.** Sekali pun untuk "sekalian
   merapikan". Yang menilai bukan yang menulis. Temuan → rekomendasi, bukan
   patch. Kalau user minta langsung diperbaiki, alihkan ke skill
   `business-knowledge`.
@@ -226,7 +230,8 @@ Jangan menaruhnya di `sebelumnya/` (itu untuk riwayat BKB, bukan review).
 - **Mengarang angka kompetitor.** Belum dicek → `[?]`; tidak ketemu →
   `[INPUT-NEEDED]`. Harga kompetitor yang salah lebih berbahaya daripada
   kosong, karena seluruh logika celah pasar berdiri di atasnya.
-- **Menilai lintas produk sekaligus.** Satu review = satu produk = satu folder.
+- **Menilai lintas produk sekaligus.** Satu review = satu produk = satu dokumen BKB.
+- **Membuat file `.md` untuk laporan review.** Laporan tampil di chat.
 - **Memakai riwayat sesi atau review lama.** Penilaian hanya dari isi BKB
   saat ini ditambah pengetahuan dan riset segar — bukan dari apa yang
   pernah dibahas atau disimpulkan sebelumnya.

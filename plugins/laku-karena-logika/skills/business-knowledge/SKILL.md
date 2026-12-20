@@ -1,13 +1,14 @@
 ---
 name: business-knowledge
-description: Menyusun, mengisi, merevisi, dan mengaudit Business Knowledge Base (BKB) untuk satu produk SaaS — dokumen kanonik `business-knowledge-base.md` dengan 5 section (Business Overview, Brand Strategy, Pricing Plan, Product-to-Value Mapping, Target Customer Profile) untuk merancang strategi produk software yang akan dikembangkan — mengikuti struktur dan aturan yang sudah divalidasi lewat produk SaaS nyata. Pakai skill ini setiap kali user ingin menambah produk baru, menulis vision/mission/positioning/DNA/pricing/persona/ICP untuk produk SaaS, "buat BKB", "dokumen strategi bisnis", "knowledge base produk", mengisi section yang masih kosong, atau mengaudit duplikasi/konsistensi BKB — bahkan kalau user tidak menyebut kata "BKB" atau "template", selama hasilnya adalah dokumen strategi produk dalam struktur ini. Ini lapisan Product Knowledge → Business Intelligence dari AI Marketing OS; skill hilir (brand-story-writer, company-profile-writer, content-ideator) membaca outputnya.
+description: Menyusun, mengisi, merevisi, dan mengaudit Business Knowledge Base (BKB) untuk satu produk SaaS — dokumen kanonik "<Produk> — Business Knowledge Base" di Docs Venturo (docs.venturo.id, koleksi BKB) dengan 5 section (Business Overview, Brand Strategy, Pricing Plan, Product-to-Value Mapping, Target Customer Profile) untuk merancang strategi produk software yang akan dikembangkan — mengikuti struktur dan aturan yang sudah divalidasi lewat produk SaaS nyata. Pakai skill ini setiap kali user ingin menambah produk baru, menulis vision/mission/positioning/DNA/pricing/persona/ICP untuk produk SaaS, "buat BKB", "dokumen strategi bisnis", "knowledge base produk", mengisi section yang masih kosong, atau mengaudit duplikasi/konsistensi BKB — bahkan kalau user tidak menyebut kata "BKB" atau "template", selama hasilnya adalah dokumen strategi produk dalam struktur ini. Ini lapisan Product Knowledge → Business Intelligence dari AI Marketing OS; skill hilir (brand-story-writer, company-profile-writer, content-ideator) membaca outputnya.
 ---
 
 # Business Knowledge Base (BKB)
 
-Satu folder per produk. Dokumen yang dirawat skill ini adalah
-`business-knowledge-base.md` — satu berkas "kondisi berlaku saat ini" yang
-dibaca skill hilir apa adanya. Tugas skill ini: memastikan produk baru
+Satu dokumen per produk di **Docs Venturo** (docs.venturo.id, connector
+"Docs Venturo"), koleksi **BKB**, berjudul **"<Produk> — Business Knowledge
+Base"** — satu dokumen "kondisi berlaku saat ini" yang dibaca skill hilir
+apa adanya. BKB **tidak lagi dibuat sebagai file `.md`** di disk. Tugas skill ini: memastikan produk baru
 mendapat struktur yang persis sama dengan yang sudah ada, dan isinya lolos
 uji kualitas yang sama.
 
@@ -35,15 +36,20 @@ yang ikut ke mana pun plugin diinstall:
 - `references/aturan-penulisan.md` — uji kualitas per section.
 
 Baca keduanya sebelum mengisi atau mengaudit; itu acuan yang otoritatif,
-bukan folder produk mana pun di mesin lokal.
+bukan dokumen produk mana pun di Docs.
 
-**Lokasi repo produk** tidak di-hardcode. Tanyakan/pakai folder tempat
-user menyimpan produk-produknya; kalau user belum menyebut, pakai working
-directory sesi ini. Contoh matang boleh dipakai sebagai rujukan **kalau
-kebetulan ada** di repo user (mis. folder `timelog/` pada setup penulis
-skill ini) — tapi jangan mengandaikan folder itu ada. Kalau isi produk
-nyata berbeda dari skill ini, **produk yang benar** — laporkan bedanya ke
-user, lalu perbarui skill ini.
+**Lokasi BKB**: koleksi **BKB** di Docs Venturo. Cari dengan
+`list_collections` (query "BKB") — jangan hardcode ID koleksi. Bila koleksi
+belum ada, tanyakan pengguna sebelum membuatnya. Cari dokumen produk dengan
+`list_documents` (query nama produk, filter koleksi BKB). Contoh matang
+boleh dipakai sebagai rujukan **kalau kebetulan ada** di koleksi itu (mis.
+"Timebase — Business Knowledge Base") — tapi jangan mengandaikan ada. Kalau
+isi produk nyata berbeda dari skill ini, **produk yang benar** — laporkan
+bedanya ke user, lalu perbarui skill ini.
+
+**Format dokumen** (aturan Docs Venturo): judul disimpan di field `title`,
+jadi isi markdown **tidak boleh diawali heading H1** — mulai langsung dari
+`## 1. Business Overview`. Tanpa komentar `<!-- -->`.
 
 ## Peran
 
@@ -68,50 +74,35 @@ dan ambisius, termasuk superlatif, ditulis tegas tanpa
 dilunakkan. Kebenarannya diuji `business-reviewer`, bukan dibatasi di
 sini.
 
-## Tata letak repo
+## Tempat & riwayat
 
 ```
-<repo-produk>/               folder pilihan user (bukan path tetap)
-  <produk>/
-    business-knowledge-base.md   yang BERLAKU — ini yang diedit skill ini
-    sebelumnya/                  snapshot manual bernomor = riwayat
+Docs Venturo › koleksi BKB
+  <Produk> — Business Knowledge Base     yang BERLAKU — ini yang diedit skill ini
 ```
 
-`<repo-produk>` adalah folder tempat user menyimpan produk-produknya —
-ditentukan saat itu juga, bukan lokasi tetap. Cetakan kosong dibaca dari
-`assets/` bundel skill, bukan dari folder `template/` lokal.
+Cetakan kosong dibaca dari `assets/` bundel skill. **Riwayat** memakai
+riwayat revisi bawaan Docs Venturo (setiap simpan tercatat, bisa dilihat dan
+dipulihkan dari menu History dokumen) — tidak ada lagi snapshot
+`sebelumnya/`. Untuk perubahan bermakna, sebutkan di laporan apa yang
+diubah agar mudah ditelusuri di History.
 
-## Riwayat: snapshot manual, bukan git
-
-Folder ini **tidak memakai git**. Riwayat disimpan sebagai snapshot manual
-di `<produk>/sebelumnya/` — dan itulah satu-satunya log.
-
-Konvensi (kalau folder produk lain di repo user sudah punya `sebelumnya/`,
-tiru persis polanya):
-- **Sebelum** mengubah sebuah dokumen untuk perubahan yang bermakna, salin
-  isi file saat ini ke `sebelumnya/<N>-<nama-dokumen>-sebelum-<slug>.md`.
-- `<N>` = nomor urut berikutnya untuk BKB. Cek nomor tertinggi yang sudah
-  ada, tambah satu. Nomor kumulatif, **tidak pernah** dihapus atau dipakai
-  ulang.
-- `<slug>` = deskripsi singkat perubahan yang akan dilakukan, kebab-case
-  Bahasa Indonesia (mis. `sebelum-pisah-tier-ai`, `sebelum-fix-harga-p2v`).
-  Nama file inilah log-nya — buat deskriptif, karena tidak ada pesan commit.
-- Snapshot berisi **isi mentah** file apa adanya, tanpa header tambahan.
-
-`update-sebelumnya.py` di repo adalah peninggalan era git dan **jangan
-dijalankan** — ia menghapus seluruh `sebelumnya/` lalu menulis ulang dari
-git, sehingga memusnahkan snapshot manual ini.
+**BKB lama berupa file `.md`** (mis. `<produk>/business-knowledge-base.md`
+di disk): saat produk itu pertama kali disentuh, unggah isinya sekali ke
+koleksi BKB (`create_document`, `sourceFileName: "business-knowledge-base.md"`,
+H1 dibuang karena jadi judul), beri tahu pengguna, lalu kerjakan selanjutnya
+di Docs. File lama tidak dihapus tanpa izin pengguna.
 
 ## Alur kerja
 
 ### A. Produk baru
 
-1. Buat folder `<repo-produk>/<produk>` (huruf kecil, tanpa spasi) di repo
-   produk user, lalu salin `assets/business-knowledge-base.md` ke sana.
-   **Komentar `<!-- -->`**: hapus semua komentar panduan begitu section-nya
-   terisi — file BKB yang sudah jadi tidak menyimpan komentar, dibaca skill
-   hilir apa adanya dan komentar hanya jadi noise. Kalau butuh panduannya
-   lagi, baca dari `assets/`, bukan dari file produk.
+1. Cek dulu belum ada dokumen produk itu di koleksi BKB. Susun isi dari
+   `assets/business-knowledge-base.md` (tanpa H1, tanpa komentar `<!-- -->`
+   — komentar hanya panduan, baca dari `assets/` bila perlu), lalu buat
+   dokumennya dengan `create_document` di koleksi BKB, judul
+   "<Produk> — Business Knowledge Base", `publish: true`. Kirim link
+   dokumennya ke pengguna.
 2. Minta brief dari user kalau belum ada: apa produknya, siapa yang pakai,
    apa yang mereka pakai sekarang (jenis alternatif, bukan merek). Satu
    putaran pertanyaan, bukan wawancara panjang — sisanya isi dengan
@@ -124,22 +115,21 @@ git, sehingga memusnahkan snapshot manual ini.
    `references/aturan-penulisan.md`. Section yang belum lolos uji
    diperbaiki sampai lolos dengan rekomendasi terbaikmu — jangan
    ditinggalkan kosong.
-5. Produk baru belum punya isi sebelumnya, jadi tidak perlu snapshot untuk
-   draf pertama. Snapshot mulai dibuat pada perubahan bermakna berikutnya
-   (lihat B).
+5. Isi tiap section ditulis ke dokumen dengan `update_document`
+   (`editMode: "patch"` per section). Riwayat tercatat otomatis di Docs.
 
 ### B. Merevisi produk yang ada
 
-User mengedit file kanonik sendiri di Obsidian — salinan di konteksmu bisa
+User mengedit dokumen sendiri di Docs Venturo — salinan di konteksmu bisa
 basi. Karena itu:
 
-- **Baca ulang file sebelum mengubah**, setiap kali, walau baru dibaca
-  beberapa giliran lalu.
-- **Snapshot dulu, baru ubah.** Untuk perubahan yang bermakna, salin isi
-  file saat ini ke `sebelumnya/<N>-<nama-dokumen>-sebelum-<slug>.md`
-  (lihat "Riwayat" di atas) sebelum menyentuh file kanoniknya. Perbaikan
-  sepele (typo, spasi) tidak perlu snapshot.
-- Utamakan **Edit** (perubahan bedah) daripada menulis ulang seluruh file.
+- **Ambil ulang dokumen dari Docs** (`fetch` dokumen) sebelum mengubah,
+  setiap kali, walau baru dibaca beberapa giliran lalu.
+- Ubah dengan `update_document` **`editMode: "patch"`** (`findText` disalin
+  persis dari isi dokumen terbaru) — perubahan bedah per bagian. **Jangan**
+  `replace` seluruh dokumen: format kaya di Docs (highlight, komentar, lebar
+  tabel) bisa hilang.
+- Riwayat tercatat otomatis di History Docs; tidak perlu snapshot.
 - Sebelum menambah kalimat, cek apakah faktanya sudah punya rumah di
   section lain. Kalau ya, rujuk, jangan salin.
 - Kalau harga berubah → tinjau §4 baris harga dan §5 "Paket yang
@@ -170,15 +160,14 @@ memakai dokumen:
    laporkan dengan rekomendasi mana yang dipertahankan; sisanya dipindah
    ke §4.
 
-Laporkan temuan sebagai daftar bernomor dengan lokasi (§ dan baris), lalu
-perbaiki yang disetujui.
+Audit membaca dokumen terbaru dari Docs. Laporkan temuan sebagai daftar
+bernomor dengan lokasi (§ dan baris), lalu perbaiki yang disetujui (patch).
 
 ## Yang tidak boleh dilakukan
 
 - Menulis lebih dari 1 pembeda di Level 1 atau Level 2. Masing-masing
   tepat satu; keunggulan lain ditulis di §4.
-- Mengubah file `.md` (BKB, snapshot, atau file lain di folder produk)
-  tanpa diminta. Hanya ubah bagian yang user minta. Kalau menemukan hal
+- Mengubah dokumen BKB di Docs tanpa diminta. Hanya ubah bagian yang user minta. Kalau menemukan hal
   lain yang perlu diperbaiki (section terkait, duplikasi, rekomendasi
   `business-reviewer`), laporkan dan tunggu persetujuan — jangan langsung
   menulis.
@@ -188,10 +177,10 @@ perbaiki yang disetujui.
   diminta, kerjakan.
 - Membuat "pitch" atau ringkasan eksekutif. Positioning adalah
   satu-satunya rumusan. (Tagline boleh direkomendasikan — lihat §2.)
-- Menulis riwayat/versi/decision log di dalam BKB. Riwayat hidup sebagai
-  snapshot bernomor di `sebelumnya/`, bukan di badan dokumen.
-- Menjalankan `update-sebelumnya.py` atau perintah `git` apa pun di repo
-  ini — folder ini sengaja tanpa git.
+- Menulis riwayat/versi/decision log di dalam BKB. Riwayat ada di History
+  dokumen Docs, bukan di badan dokumen.
+- Membuat BKB baru sebagai file `.md` di disk, atau menyimpan salinan BKB
+  di luar Docs Venturo.
 - Mengisi angka pasar tanpa sumber. Harga
   produk sendiri adalah keputusan rancangan — tidak wajib disertai
   alasan; kelayakannya diuji `business-reviewer`.
@@ -206,15 +195,15 @@ perbaiki yang disetujui.
   "N× lebih murah dari X". Kalau review `business-reviewer` merekomendasikan
   perubahan, terapkan **kesimpulannya** (DNA diturunkan, harga dikoreksi,
   positioning dipertajam), bukan data kompetitornya.
-- Merujuk file produk lain ("lihat timelog/business-knowledge-base.md").
-  Tiap folder produk harus berdiri sendiri karena skill hilir membaca
-  satu folder saja. Fakta bersama disalin per produk lengkap dengan
+- Merujuk BKB produk lain ("lihat Timebase — Business Knowledge Base").
+  Tiap dokumen produk harus berdiri sendiri karena skill hilir membaca
+  satu dokumen saja. Fakta bersama disalin per produk lengkap dengan
   tanggal dan sumbernya — aturan "satu fakta satu rumah" berlaku di dalam
   satu produk, bukan lintas produk.
 
 ## File pendukung
 
 - `assets/business-knowledge-base.md` — cetakan BKB 5 section, komentar
-  panduan tiap bagian. Salin untuk produk baru.
+  panduan tiap bagian. Dasar isi dokumen Docs untuk produk baru (tanpa H1 & komentar).
 - `references/aturan-penulisan.md` — uji kualitas per section dengan
   contoh lolos/gagal dari Timelog. Baca sebelum mengisi atau mengaudit.

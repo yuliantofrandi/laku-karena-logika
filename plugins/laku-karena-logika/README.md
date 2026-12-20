@@ -14,7 +14,7 @@ Semua skill di sini berbahasa Indonesia, berbasis pola yang sudah divalidasi lew
 ## Skill di dalamnya
 
 ### `business-knowledge`
-Menyusun, mengisi, merevisi, dan mengaudit **Business Knowledge Base (BKB)** satu produk SaaS — dokumen strategi bisnis yang jadi sumber kebenaran untuk semua materi marketing di hilir.
+Menyusun, mengisi, merevisi, dan mengaudit **Business Knowledge Base (BKB)** satu produk SaaS — dokumen strategi bisnis yang jadi sumber kebenaran untuk semua materi marketing di hilir. BKB disimpan sebagai dokumen di **Docs Venturo** (docs.venturo.id, koleksi BKB, judul "<Produk> — Business Knowledge Base"), bukan file `.md`; riwayat memakai History dokumen.
 
 Struktur BKB (5 section):
 1. **Business Overview** — identitas, vision, mission
@@ -26,7 +26,7 @@ Struktur BKB (5 section):
 Prinsip yang dijaga: satu fakta satu rumah (anti-duplikasi), tidak mengarang fakta (`[INPUT-NEEDED]` hanya untuk fakta yang belum ada; tanpa penanda ragu `[?]`), keputusan strategis diisi rekomendasi terbaik agar produk laris, dan keputusan strategis (positioning, target) disertai alasannya — harga tidak wajib beralasan karena kelayakannya diuji `business-reviewer`.
 
 ### `business-reviewer`
-Menilai dan memberi **skor** pada BKB, lalu menguji strateginya lawan lanskap kompetitor nyata (**competitive analysis**) — semuanya sebagai satu laporan review, **read-only** (tidak mengedit BKB). Sementara `business-knowledge` menulis & merapikan dokumen, skill ini berdiri di luar sebagai kritikus: skor 100 poin per dimensi, temuan (cacat penulisan vs celah strategis), dan analisis kompetitor. BKB sengaja tidak memuat kompetitor (tanpa merek, harga, atau fitur); seluruh data & analisis kompetitor tinggal di laporan review bertanggal ini.
+Menilai dan memberi **skor** pada BKB, lalu menguji strateginya lawan lanskap kompetitor nyata (**competitive analysis**) — semuanya sebagai satu laporan review yang **tampil langsung di chat** (tanpa file `.md`), **read-only** (tidak mengedit BKB di Docs Venturo). Sementara `business-knowledge` menulis & merapikan dokumen, skill ini berdiri di luar sebagai kritikus: skor 100 poin per dimensi, temuan (cacat penulisan vs celah strategis), dan analisis kompetitor. BKB sengaja tidak memuat kompetitor (tanpa merek, harga, atau fitur); seluruh data & analisis kompetitor tinggal di laporan review bertanggal ini.
 
 ### `keyword-research`
 Riset buying keyword di Google Ads Keyword Planner (lewat browser), lalu susun jadi Excel siap eksekusi: keyword plan, page brief (title/meta/H1/slug), dan negative keyword. Skill hilir — Langkah 0-nya membaca brief/BKB produk untuk menilai relevansi keyword, jadi melanjutkan rantai dari `business-knowledge`.
