@@ -11,8 +11,8 @@ SaaS nyata yang dipakai memvalidasi struktur ini — sekadar ilustrasi
    section lain? Kalau ya, rujuk ("lihat §4"), jangan salin. User berulang
    kali memangkas duplikasi — jangan menambah pekerjaan itu.
 2. **Rancangan terkini.** Tidak ada "sebelumnya kami...", tidak ada
-   decision log, tidak ada versi di badan dokumen. Riwayat hidup sebagai
-   snapshot bernomor di `<produk>/sebelumnya/`.
+   decision log, tidak ada versi di badan dokumen. Riwayat hidup di History
+   dokumen Docs Venturo.
 3. **Keputusan = kesimpulan + alasan.** Pola `... — karena ...`. Reviewer
    menilai dasarnya, bukan hasilnya. **Kecuali DNA Level 1 & 2** — keduanya
    ditulis tanpa alasan (lihat §2), dan harga §3 yang tidak wajib
