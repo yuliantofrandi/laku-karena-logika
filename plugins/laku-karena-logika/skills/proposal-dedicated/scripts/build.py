@@ -91,6 +91,11 @@ def periode_bulan(y, m):
     return f"1–{akhir} {BULAN[m-1]} {y}", f"{akhir} {BULAN[m-1]} {y}"
 
 
+def tarif_lembur(tarif, kali):
+    """Tarif lembur per jam ke Klien: tarif bulanan ÷ 173 × pengali, dibulatkan ke atas ke kelipatan Rp5.000."""
+    return math.ceil(tarif * kali / 173 / 5000) * 5000
+
+
 def mode_tim(d): return "orang" in d["posisi"][0]
 def tgl_slot(s):
     y, m, (a, _) = slot_info(s); return f"{y:04d}-{m:02d}-{a:02d}"
@@ -333,6 +338,16 @@ def penawaran(d, fase, kick, items, travel, termin, total):
   <tbody><tr><td><b>Venturo Cloud – {e(vc["paket"])}</b><span class="d">{e(vc["deskripsi"])}</span></td><td style="white-space:nowrap">Mulai {e(vc["mulai"])}<br>per bulan</td><td class="r">{rp(vc["harga"])}<br><span style="color:var(--subtle);font-size:8pt">/bulan</span></td></tr></tbody>
 </table>
 '''
+    if tim and d.get("lembur", True):
+        unik = {(p["nama"], p["tarif"]): p for p in d["posisi"]}.values()
+        lrows = "".join(f'<tr><td>{st(p)}</td><td class="r">{rp(tarif_lembur(p["tarif"], 1.5))}</td><td class="r">{rp(tarif_lembur(p["tarif"], 2))}</td><td class="r">{rp(tarif_lembur(p["tarif"], 2))}</td></tr>' for p in unik)
+        h += f'''<div class="keep"><h3 style="font-size:10.5pt;margin:5mm 0 2mm">Tarif Lembur <small style="font-weight:500;color:var(--subtle);font-size:8.5pt;margin-left:2mm">Per orang per jam, di luar Total Investasi</small></h3>
+<table class="cost">
+  <thead><tr><th>Posisi</th><th class="r">Hari kerja, jam ke-1</th><th class="r">Hari kerja, jam berikutnya</th><th class="r">Sabtu, Minggu &amp; libur nasional*</th></tr></thead>
+  <tbody>{lrows}</tbody>
+</table>
+<p class="note" style="color:var(--muted);font-size:8pt;margin-top:1.5mm">Lembur hanya dikerjakan atas permintaan dan persetujuan Klien, dan ditagih bersama invoice bulan tersebut. *Maksimal 8 jam per hari.</p></div>
+'''
     if ml:
         h += f'''<div class="keep"><h3 style="font-size:10.5pt;margin:5mm 0 2mm">Layanan Lanjutan <small style="font-weight:500;color:var(--subtle);font-size:8.5pt;margin-left:2mm">Opsional, di luar Total Investasi</small></h3>
 <table>
@@ -376,7 +391,8 @@ def penawaran(d, fase, kick, items, travel, termin, total):
         bat.insert(0, f"Server, perangkat keras, sistem operasi, jaringan, lisensi perangkat lunak pendukung, domain, dan sertifikat SSL untuk environment Testing/UAT dan Production disediakan {k['singkatan']}{'' if tim else ' (on-premise)'}. Environment Development dan staging memakai ekosistem Venturo")
     if items:
         bat.append("Perjalanan dinas di luar yang telah dianggarkan pada Rincian Biaya")
-    bat += ["Lembur atas permintaan percepatan di luar hari dan jam kerja normal (Sabtu, Minggu, dan hari libur nasional), dengan biaya yang diajukan dan disetujui Klien sebelum pekerjaan dilakukan",
+    bat += ["Lembur atas permintaan Klien di luar hari dan jam kerja normal, sesuai Tarif Lembur pada bagian Rincian Biaya dan setelah disetujui Klien" if tim and d.get("lembur", True) else
+            "Lembur atas permintaan percepatan di luar hari dan jam kerja normal (Sabtu, Minggu, dan hari libur nasional), dengan biaya yang diajukan dan disetujui Klien sebelum pekerjaan dilakukan",
             "Penambahan atau pengurangan orang, perubahan posisi, serta perpanjangan periode dituangkan dalam penawaran atau addendum baru setelah disetujui kedua belah pihak" if tim else
             "Tambahan waktu kerja atau perubahan alokasi tim akibat penambahan fitur, perubahan lingkup, atau perubahan timeline atas permintaan Klien akan dituangkan dalam penawaran atau addendum baru setelah disetujui kedua belah pihak"]
     h += ('<div class="keep">\n<h2><i>4</i>Batasan dan Pengecualian</h2>\n<p style="margin:0 0 2mm">Harga yang tercantum belum termasuk biaya-biaya tambahan yang akan diajukan terlebih dahulu dan hanya berlaku setelah mendapatkan persetujuan dari Klien, yang meliputi antara lain:</p>\n<ul>\n'
@@ -737,6 +753,7 @@ def main():
                       "perjalanan_dinas": rp(travel), "total_investasi": rp(total_akhir),
                       "posisi": [f"{p['nama']}: {frac(p['maks'])} orang × {frac(p['rentang'])} bulan · {p['skema']}" for p in d["posisi"]],
                       "maintenance_opsi": d.get("maintenance_opsi"),
+                      "lembur_per_jam": {p["nama"]: [rp(tarif_lembur(p["tarif"], k)) for k in (1.5, 2)] for p in d["posisi"]} if mode_tim(d) and d.get("lembur", True) else None,
                       "fase": [] if mode_tim(d) else [f"F{f['no']} {f['nama']}: {periode(f['s0'], f['s1'])} · {tim_f(f)} · {rp(f['biaya'])}" for f in fase],
                       "short_term": [f"{p['nama']} ({frac(p['rentang'])} bln)" for p in d["posisi"] if p["skema"] == "Short Term"],
                       "termin": len(termin),

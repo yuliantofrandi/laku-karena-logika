@@ -53,13 +53,14 @@ Tanyakan **sekali** di awal, hanya yang belum ada: posisi dan jumlah orang, dura
 - **Kick-off** ditagih sebagai Down Payment saat tanda tangan; sisanya tagihan akhir bulan, H+14.
 - **DP persentase termin pertama**: `dp_termin1 = {persen, label, keterangan}`, dipakai bila tidak ada Kick-off tetapi pemilik ingin pembayaran di depan.
 - **Paket Maintenance** (`maintenance_opsi: {"jam": 1–8}`): opsional, **di luar Total Investasi**, dengan pilihan centang di Persetujuan, mulai setelah periode tim berakhir. **Selalu dicantumkan**; default 1 jam/hari bila tidak diisi. `null` hanya bila pemilik meminta dihapus.
+- **Tarif Lembur** dihitung otomatis per posisi, di luar Total Investasi: tarif bulanan ÷ 173 × pengali, dibulatkan ke atas ke kelipatan Rp5.000. Pengali: hari kerja jam ke-1 = 1,5×, jam berikutnya = 2×; Sabtu, Minggu, dan libur nasional = 2× (maks. 8 jam/hari). Rumusnya meminjam PP 35/2021, tetapi dasarnya tarif ke Klien, bukan upah karyawan. `"lembur": false` untuk menyembunyikannya. Lembur untuk mengejar target yang meleset karena Venturo tetap gratis (Jaminan target).
 - **Diskon** hanya bila pemilik menyebutnya: `diskon = {nama, nilai}`, dengan nilai = (tarif − target bulanan) × orang × bulan.
 - **Pajak**: harga nett, kalimat baku sudah di build.py (Venturo belum PKP). Jangan ada baris PPN atau tulisan "PPN tidak ditagihkan".
 - **Perjalanan dinas** (hanya klien di luar Malang yang meminta kunjungan): `perjalanan = {judul, bulan_tagih, items}`; tarif dan hitungannya di pricelist, contoh isinya di `assets/contoh-data-fase.json`.
 - **Server**: default disediakan Klien. Venturo Cloud (`references/venturo-cloud.md`) hanya bila klien membutuhkannya.
 
 ## 4. Struktur dokumen (dibangun build.py)
-**Penawaran:** Hero → 1 Tim & Periode (Posisi & Keahlian | Jumlah | Periode) → 2 Rincian Biaya (Engineering Kick-off, Biaya Tim, Total Investasi; "Sudah termasuk dalam biaya"; Layanan Lanjutan opsional) → 3 Pembayaran → 4 Batasan → 5 Persetujuan.
+**Penawaran:** Hero → 1 Tim & Periode (Posisi & Keahlian | Jumlah | Periode) → 2 Rincian Biaya (Engineering Kick-off, Biaya Tim, Total Investasi; "Sudah termasuk dalam biaya"; Tarif Lembur; Layanan Lanjutan opsional) → 3 Pembayaran → 4 Batasan → 5 Persetujuan.
 
 **Lampiran** (file tetap `…-Lampiran-Rincian-Biaya.pdf`): 1 Alur Kerja Sama → 2 Komponen Biaya per Orang (seluruh pricelist + Paket Maintenance) → [Rencana Kerja per Fase] → Asumsi & Catatan.
 - **Alur Kerja Sama** memakai alur baku; isi `alur` hanya bila cara kerjanya berbeda (format sama dengan `assets/contoh-data-fase.json`).
@@ -79,13 +80,13 @@ python3 <folder skill ini>/scripts/render.py <output>/src/lampiran.html  "<outpu
 python3 <folder skill ini>/scripts/render.py <output>/src/sla.html       "<output>/VEN-<Kode>-<Tahun>-<Rev>-Service-Agreement.pdf" "VEN/<Kode>/<Tahun>/<Rev>" "Service Agreement"
 ```
 4. Verifikasi: `mkdir -p <output>/preview && pdftoppm -r 60 -png <pdf> <output>/preview/<nama>`, lalu lihat setiap halaman: tabel biaya utuh, tanpa halaman hampir kosong, TTD/paraf tampil, nomor dokumen konsisten.
-5. Kirim 3 PDF. Laporan: posisi × orang × bulan, Kick-off, **Total Investasi**, maintenance opsional, dan asumsi yang perlu dicek pemilik.
+5. Kirim 3 PDF. Laporan: posisi × orang × bulan, Kick-off, **Total Investasi**, tarif lembur, maintenance opsional, dan asumsi yang perlu dicek pemilik.
 6. Unggah & pesan WhatsApp: skill `proposal-upload`.
 
 ## Yang tidak boleh dilakukan
 - Menyusun Penawaran per fase, atau menulis fase yang tidak berasal dari brief klien.
 - Memakai jabatan yang tidak ada di Venturo, atau harga di luar pricelist.
-- Memasukkan Paket Maintenance ke Total Investasi.
+- Memasukkan Paket Maintenance atau lembur ke Total Investasi.
 - Menampilkan diskon tanpa instruksi pemilik, atau menambahkan PPN.
 - Menulis angka SLA, masa berlaku penawaran, atau kotak meterai di Penawaran.
 - Memakai tanda hubung atau spasi di kode project nomor dokumen.
