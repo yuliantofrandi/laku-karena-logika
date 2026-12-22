@@ -202,7 +202,7 @@ def penawaran(d, fase, kick, items, travel, termin, total):
     k = d["klien"]; vc = d.get("venturo_cloud")
     tahun = d["tanggal"].split()[-1]
     h = hero(d, "Penawaran Layanan &amp; Persetujuan Kerja Sama", "Dedicated Team", "No.")
-    h += f'  <p class="intro">Melalui penawaran ini, kami menegaskan kesiapan tim IT profesional kami yang berjumlah kurang lebih 100 orang untuk menyediakan tim pengembang yang bekerja khusus untuk {e(d["intro_untuk"])}. Jumlah orang dan lamanya keterlibatan setiap posisi disesuaikan dengan kebutuhan setiap fase, sehingga biaya mengikuti beban kerja yang sebenarnya.</p>\n</section>\n'
+    h += f'  <p class="intro">Sejak 2013, Venturo telah mengerjakan lebih dari 200 proyek software. Untuk {e(d["intro_untuk"])}, kami menyiapkan tim khusus yang didampingi Technical Lead, dengan jaminan target dan source code yang sepenuhnya menjadi milik Klien.</p>\n</section>\n'
     # Alur Sistem
     al = d["alur"]
     h += (f'<div class="keep"><h2><i>#</i>{e(al.get("judul", "Alur Sistem"))}</h2>\n'
@@ -599,6 +599,7 @@ def main():
         for sisa in d.get("cek_tidak_boleh_ada", []):
             assert sisa not in isi, f"sisa teks '{sisa}' di {nama}"
         assert "PPN tidak ditagihkan" not in isi
+        assert "100 orang" not in isi, f"jangan menyebut jumlah karyawan di {nama}"
         for lama in ("Rencana Kerja &amp; Fitur per Fase", "Komponen Biaya per Orang", "Lampiran Rincian Biaya"):
             assert lama not in isi, f"rujukan ke bagian yang sudah digabung: '{lama}' di {nama} (cek teks di data)"
         open(os.path.join(out, nama), "w").write(isi)

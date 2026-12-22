@@ -103,6 +103,8 @@ Pola fase standar: 1 Requirement Analysis & System Design · 2 Fondasi Data & Pl
 
 ## 5. Struktur dokumen (dibangun build.py)
 **Penawaran** (satu dokumen; nomor bagian diberikan otomatis berurutan):
+Kalimat pembuka (hero) baku dan singkat, 2 kalimat: rekam jejak (sejak 2013, lebih dari 200 proyek) lalu tim khusus + Technical Lead, jaminan target, source code milik Klien; `intro_untuk` = nama sistem + cakupan, singkat. **Jangan menyebut jumlah karyawan** (dicek build.py).
+
 1. **Alur Sistem** — diagram swimlane dari `alur` (wajib, dicek build.py), muat di halaman 1 setelah hero; aturan di bawah.
 2. **Lingkup Pekerjaan & Timeline** (mulai halaman baru) — satu tabel: baris judul tiap fase (nama fase | periode, durasi, orang) lalu daftar Fitur / Pekerjaan | Keterangan; catatan urutan fitur di bawahnya.
 3. **Rincian Biaya** — dibuka subjudul **Tim & Peran** (Posisi | Level & Skema | Alokasi Maks. | Peran), lalu subjudul **Biaya per Fase**: satu tabel Posisi | Tarif/Bulan | Orang | Bulan | Total; grup Engineering Kick-off → Fase 1…n → Perjalanan Dinas → **Server** (bila ada) → **Total Investasi**; kotak **Satuan**; [Layanan Berlangganan Bulanan bila Venturo Cloud]; subjudul **Komponen Tarif per Orang** (`tampilkan_semua_tarif: false` menyembunyikan level yang tidak dipakai) + tabel Paket Maintenance bila ada; **satu** kotak "Sudah termasuk dalam biaya".
