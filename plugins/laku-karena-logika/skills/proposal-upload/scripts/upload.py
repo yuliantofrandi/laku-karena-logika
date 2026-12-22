@@ -10,7 +10,7 @@ domain : cek custom domain yang tersambung ke bucket. Kosong = semua link akan 4
 info   : baca teks PDF Penawaran → nama project, tanggal dokumen, tanggal berlaku (+14 hari),
          dan ada/tidaknya diskon di semua PDF set (kata "gratis" tidak dihitung diskon).
 unggah : cek domain, lalu unggah set lengkap VEN-<Project>-<Tahun>-<Rev>.pdf, ...-Lampiran-Estimasi.pdf
-         (Managed Service, proposal-managed) atau ...-Lampiran-Rincian-Biaya.pdf (Dedicated Team, proposal-dedicated),
+         (Managed Service, proposal-managed) atau ...-Lampiran-Timeline-Pengerjaan.pdf (Dedicated Team, proposal-dedicated; opsional, format lama: -Lampiran-Rincian-Biaya),
          ...-Service-Agreement.pdf (revisi tertinggi) ke akar bucket dengan nama file apa adanya
          (URL = <domain>/<nama file>) lewat `npx wrangler@4 r2 object put --remote`, pasang robots.txt
          (Disallow: /), hapus objek revisi lama project yang sama, lalu catat di log tetap.
@@ -25,13 +25,14 @@ Auth: login wrangler (`npx wrangler@4 login`) atau env CLOUDFLARE_API_TOKEN + CL
 import argparse, datetime, difflib, json, os, re, shutil, subprocess, sys, tempfile, urllib.request
 
 # Kode project semestinya huruf & angka saja; tanda hubung tetap diterima (non-greedy sampai -<Tahun>-<Rev>).
-POLA = re.compile(r"^(VEN-([A-Za-z0-9-]+?)-(\d{4})-(\d{3}))(|-Lampiran-Estimasi|-Lampiran-Rincian-Biaya|-Service-Agreement-Website|-Service-Agreement-Onsite|-Service-Agreement-Project|-Service-Agreement)\.pdf$")
-PERAN = {"": "P", "-Lampiran-Estimasi": "L", "-Lampiran-Rincian-Biaya": "L", "-Service-Agreement": "S",
+POLA = re.compile(r"^(VEN-([A-Za-z0-9-]+?)-(\d{4})-(\d{3}))(|-Lampiran-Estimasi|-Lampiran-Rincian-Biaya|-Lampiran-Timeline-Pengerjaan|-Service-Agreement-Website|-Service-Agreement-Onsite|-Service-Agreement-Project|-Service-Agreement)\.pdf$")
+PERAN = {"": "P", "-Lampiran-Estimasi": "L", "-Lampiran-Rincian-Biaya": "L", "-Lampiran-Timeline-Pengerjaan": "L", "-Service-Agreement": "S",
          "-Service-Agreement-Website": "S", "-Service-Agreement-Onsite": "S",
          "-Service-Agreement-Project": "S"}
-NAMA_PERAN = {"P": "Penawaran Layanan", "L": "Lampiran (Estimasi Fitur / Rincian Biaya)", "S": "Service Agreement"}
+NAMA_PERAN = {"P": "Penawaran Layanan", "L": "Lampiran (Estimasi Fitur / Rincian Biaya / Timeline Pengerjaan)", "S": "Service Agreement"}
 JENIS = {"": "Penawaran Layanan", "-Lampiran-Estimasi": "Lampiran Estimasi Fitur",
          "-Lampiran-Rincian-Biaya": "Lampiran Rincian Biaya",
+         "-Lampiran-Timeline-Pengerjaan": "Lampiran Timeline Pengerjaan",
          "-Service-Agreement": "Service Agreement", "-Service-Agreement-Website": "Service Agreement Paket Website",
          "-Service-Agreement-Onsite": "Service Agreement Onsite Engineer",
          "-Service-Agreement-Project": "Service Agreement Dedicated Project"}
@@ -86,7 +87,11 @@ def susun(a):
     web = lambda v: "S" in v and v["S"][0] == "-Service-Agreement-Website"
     onsite = lambda v: "S" in v and v["S"][0] == "-Service-Agreement-Onsite"
     proyek_ded = lambda v: "S" in v and v["S"][0] == "-Service-Agreement-Project"   # proposal-dedicated-project
-    perlu = lambda v: ["P", "S"] if web(v) or onsite(v) or proyek_ded(v) else ["P", "L", "S"]
+    # Dedicated Team tanpa brief: hanya Penawaran + Service Agreement. Lampiran wajib bila Penawaran menyebutnya.
+    tanpa_lampiran = {k for k, v in set_.items() if set(v) == {"P", "S"} and v["S"][0] == "-Service-Agreement"
+                      for t in [teks_pdf(v["P"][1])] if "Dedicated Team" in t and "Tim & Periode" in t and "Lampiran Timeline" not in t}
+    ded_2pdf = lambda v: any(v is set_[k] for k in tanpa_lampiran)
+    perlu = lambda v: ["P", "S"] if web(v) or onsite(v) or proyek_ded(v) or ded_2pdf(v) else ["P", "L", "S"]
     for k, v in set_.items():
         if any(x not in v for x in perlu(v)):
             kurang = [NAMA_PERAN[x] for x in perlu(v) if x not in v]
@@ -110,7 +115,7 @@ def susun(a):
     hapus = [k for k in lama.get("objek", []) if k not in {o["kunci"] for o in objek}]
     model = ("Paket Website" if web(lengkap[nomor]) else "Onsite Engineer" if onsite(lengkap[nomor]) else
              "Dedicated Project" if proyek_ded(lengkap[nomor]) else
-             "Dedicated Team" if lengkap[nomor]["L"][0] == "-Lampiran-Rincian-Biaya" else "Managed Service")
+             "Dedicated Team" if nomor in tanpa_lampiran or lengkap[nomor]["L"][0] in ("-Lampiran-Rincian-Biaya", "-Lampiran-Timeline-Pengerjaan") else "Managed Service")
     lain = {k: {JENIS[akh]: path for akh, path in v.values()} for k, v in lengkap.items() if k != nomor and int(k[-3:]) < int(rev)}
     return {"nomor": f"VEN/{prj}/{thn}/{rev}", "nomor_file": nomor, "kunci_proyek": kunci_proyek, "model": model,
             "bucket": getattr(a, "bucket", "proposal"), "objek": objek, "hapus_revisi_lama": hapus, "set_lain": lain}

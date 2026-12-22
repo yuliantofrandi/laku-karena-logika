@@ -76,3 +76,5 @@ tr.grp td{background:var(--s2);font-weight:700;padding:2mm 3mm;border:0}tr.grp t
 table.cost{break-inside:auto;font-size:8.8pt}table.cost td{padding:1.5mm 3mm}table.cost tr{break-inside:avoid}
 tr.tot td{background:var(--t7);color:#fff;font-weight:700;border:0;padding:2mm 3mm}tr.tot td:first-child{text-align:right}
 ul.sc{padding-left:4mm;margin:0}ul.sc li{margin:.4mm 0}
+table.sm tr,table.tim tr{break-inside:avoid}h2{break-inside:avoid}
+table.cost.utuh{break-inside:avoid}
