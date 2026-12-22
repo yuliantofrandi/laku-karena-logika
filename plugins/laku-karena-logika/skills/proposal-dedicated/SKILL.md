@@ -36,7 +36,7 @@ Tanyakan **sekali** di awal, hanya yang belum ada: posisi dan jumlah orang, dura
 ## 2. Posisi & keahlian
 - **Hanya jabatan yang ada di Venturo**: Software Engineer (Senior/Intermediate), AI Engineer, Pentester, DevOps, UI/UX, QA, BA. Spesialisasi ditulis setelah "–". `level`: `Senior`, `Intermediate`, `Pentester/DevOps`, `UI/UX/QA/BA`.
 - Setiap posisi: `{id, nama, level, orang, mulai, bulan, keahlian}`. Orang dengan periode berbeda ditulis sebagai posisi terpisah. Periode tim harus bersambung (tanpa bulan kosong).
-- **`keahlian`**: 3–4 butir berpola "Label: isi" (label ditebalkan otomatis), masing-masing maksimal 2 baris. Contoh label: Profil, Back End, Front End, Delivery, Kualitas.
+- **`keahlian`**: 3–4 butir berpola "Label: isi" (tanpa bold; hanya nama posisi dan jumlah yang ditebalkan, supaya fokus ke posisi yang ditawarkan), masing-masing maksimal 2 baris. Contoh label: Profil, Back End, Front End, Delivery, Kualitas.
 - Tulis sebagai **kualifikasi minimum**, bukan profil orang tertentu, supaya anggota tim bisa diganti: "berpengalaman memimpin tim", bukan "Lead Engineer di Venturo".
 - **Hindari janji mutlak** seperti "langsung produktif tanpa supervisi"; pakai "terbiasa bekerja mandiri bersama tim Klien".
 - Tech stack mengikuti kebutuhan klien. Bila belum diketahui, jangan dikarang: tulis kemampuan umum dan isi `catatan_tim` bahwa tech stack disesuaikan sebelum tanda tangan.

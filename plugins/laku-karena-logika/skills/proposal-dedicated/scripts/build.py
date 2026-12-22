@@ -263,7 +263,7 @@ def penawaran(d, fase, kick, items, travel, termin, total):
     if tim:
         rows = "".join(
             f'<tr><td><b>{e(p["nama"])}</b><ul class="sc">'
-            + "".join("<li>" + bold_prefix(x).replace("<b>", '<b style="font-weight:700">') + "</li>" for x in p["keahlian"])
+            + "".join(f"<li>{e(x)}</li>" for x in p["keahlian"])
             + f'</ul></td><td class="c" style="white-space:nowrap"><b>{frac(p["orang"])} orang</b></td>'
             + f'<td style="white-space:nowrap">{periode(p["s0"], p["s1"])}<br><span style="color:var(--subtle);font-size:8pt">{frac(p["bulan"])} bulan</span></td></tr>'
             for p in d["posisi"])
