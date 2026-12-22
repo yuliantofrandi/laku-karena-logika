@@ -13,8 +13,6 @@
     "ttd_nama": "",
     "ttd_jabatan": ""
   },
-  "catatan_lingkup": "Pemetaan setiap fitur ke kode kebutuhan (F, NF, LP) tercantum di bagian Rencana Kerja & Fitur per Fase.",
-  "catatan_kode": "Kode F dan NF mengikuti dokumen kebutuhan Klien dan dapat dipakai untuk mengisi Matriks Kesesuaian Kebutuhan; LP merujuk butir Lingkup Pekerjaan.",
   "posisi": [
     {
       "id": "be",
@@ -91,7 +89,7 @@
   ],
   "alur": {
     "judul": "Alur Sistem Customer 360",
-    "pengantar": "Gambaran alur sistem yang akan kami bangun, dari data di sistem Klien sampai dashboard yang dipakai manajemen dan petugas. Setiap langkah dikerjakan pada fase di bagian Rencana Kerja & Fitur per Fase.",
+    "pengantar": "Gambaran alur sistem yang akan kami bangun, dari data di sistem Klien sampai dashboard yang dipakai manajemen dan petugas.",
     "lajur": [
       {
         "id": "user",
@@ -156,34 +154,34 @@
       "singkat": "Requirement & Design",
       "mulai": "2027-01-01",
       "bulan": 1,
-      "lingkup": [
-        "Kick-off meeting dan penyusunan rencana kerja bersama Klien",
-        "Review prototype dan validasi kebutuhan setiap peran pengguna",
-        "Inventaris sistem sumber data, kamus data, dan profil kualitas data",
-        "Penetapan definisi KPI dan target performa",
-        "Desain arsitektur sistem, basis data, dan rekomendasi infrastruktur",
-        "Penyiapan repository serta environment Development dan staging di ekosistem Venturo"
-      ],
       "fitur": [
         [
-          "LP-1",
-          "Analisis & perancangan",
-          "Analisis kebutuhan setiap modul bersama unit kerja"
+          "Kick-off & rencana kerja",
+          "Kick-off meeting dan penyusunan rencana kerja bersama Klien"
         ],
         [
-          "UI",
+          "Analisis kebutuhan",
+          "Validasi kebutuhan setiap modul dan peran pengguna bersama unit kerja"
+        ],
+        [
+          "Inventaris data",
+          "Daftar sistem sumber data, kamus data, dan profil kualitas data"
+        ],
+        [
+          "Definisi KPI",
+          "Penyepakatan definisi, rumus KPI, dan target performa"
+        ],
+        [
           "Desain antarmuka",
           "Review prototype dan desain antarmuka final"
         ],
         [
-          "F-05",
-          "Definisi KPI",
-          "Penyepakatan definisi dan rumus KPI"
+          "Arsitektur & infrastruktur",
+          "Desain sistem dan basis data, rekomendasi spesifikasi server Testing/UAT dan Production"
         ],
         [
-          "NF-08",
-          "Rancangan infrastruktur",
-          "Rekomendasi spesifikasi server Development, Testing/UAT, dan Production"
+          "Penyiapan environment",
+          "Repository, Development, dan staging di ekosistem Venturo"
         ]
       ],
       "alokasi": {
@@ -199,32 +197,26 @@
       "singkat": "Fondasi Data",
       "mulai": "2027-02-01",
       "bulan": 1,
-      "lingkup": [
-        "Integrasi & Pengelolaan Data: penarikan data otomatis dari sistem sumber, validasi, pemuatan data historis, dan rekonsiliasi",
-        "User & Access Management: login, 2FA, peran dan hak akses dengan cakupan data per peran",
-        "Customer 360: profil pelanggan lengkap, pencarian global, filter, dan ekspor sesuai hak akses",
-        "Skor & Prediksi: skor pelanggan 0–100 beserta alasan per faktor, parameter diatur Administrator"
-      ],
       "fitur": [
         [
-          "F-01",
-          "Autentikasi dan akses pengguna",
-          "Login, 2FA, penguncian akun, batas sesi"
+          "Integrasi & pengelolaan data",
+          "Penarikan data otomatis dari sistem sumber dan validasi"
         ],
         [
-          "F-21",
-          "Peran dan hak akses",
-          "RBAC dengan cakupan data per peran"
-        ],
-        [
-          "LP-4",
           "Initial load & rekonsiliasi",
           "Pemuatan data historis dan rekonsiliasi jumlah record"
         ],
         [
-          "F-06",
+          "Autentikasi & hak akses",
+          "Login, 2FA, penguncian akun, batas sesi, peran dengan cakupan data per peran"
+        ],
+        [
           "Customer 360",
-          "Profil, status, segmen, dan riwayat pelanggan"
+          "Profil, segmen, dan riwayat pelanggan; pencarian global, filter, dan ekspor sesuai hak akses"
+        ],
+        [
+          "Skor & prediksi",
+          "Skor pelanggan 0–100 beserta alasan per faktor, parameter diatur Administrator"
         ]
       ],
       "alokasi": {
@@ -242,26 +234,18 @@
       "singkat": "Dashboard",
       "mulai": "2027-03-01",
       "bulan": 1,
-      "lingkup": [
-        "Dashboard Utama & Executive View: kartu KPI, proyeksi terhadap realisasi, ringkasan per wilayah",
-        "Analitik Pembayaran & Konsumsi: segmentasi, tren, dan deteksi anomali",
-        "Laporan, Ekspor & Notifikasi: laporan periodik, ekspor Excel/PDF, audit trail"
-      ],
       "fitur": [
         [
-          "F-02",
-          "Dashboard utama",
-          "Kartu KPI dan proyeksi terhadap realisasi"
+          "Dashboard utama & executive view",
+          "Kartu KPI, proyeksi terhadap realisasi, ringkasan per wilayah"
         ],
         [
-          "F-09",
-          "Analitik pembayaran",
-          "Segmentasi dan ketepatan bayar"
+          "Analitik pembayaran & konsumsi",
+          "Segmentasi, ketepatan bayar, tren, dan deteksi anomali"
         ],
         [
-          "F-15",
-          "Laporan & ekspor",
-          "Laporan periodik, ekspor Excel/PDF"
+          "Laporan, ekspor & notifikasi",
+          "Laporan periodik, ekspor Excel/PDF, audit trail"
         ]
       ],
       "alokasi": {
@@ -280,22 +264,18 @@
       "singkat": "SIT & Performance",
       "mulai": "2027-04-01",
       "bulan": 0.5,
-      "lingkup": [
-        "End-to-end business process testing sesuai test scenario",
-        "Pengujian kecocokan angka dashboard dengan data sumber",
-        "Negative testing, regression testing, dan compatibility testing",
-        "Load test dengan K6 (baseline → stress → endurance), metrik P95/P99, analisis bottleneck, dan tuning"
-      ],
       "fitur": [
         [
-          "NF-02",
-          "Performance Test",
-          "Load test K6 dan tuning"
+          "System Integration Test",
+          "End-to-end test scenario, negative, regression, dan compatibility testing"
         ],
         [
-          "LP-6",
-          "SIT",
-          "End-to-end test scenario dan regression"
+          "Kecocokan angka",
+          "Pengujian angka dashboard terhadap data sumber"
+        ],
+        [
+          "Performance Test",
+          "Load test K6 (baseline → stress → endurance), P95/P99, analisis bottleneck, dan tuning"
         ]
       ],
       "alokasi": {
@@ -312,22 +292,18 @@
       "singkat": "UAT & Pentest",
       "mulai": "2027-04-16",
       "bulan": 0.5,
-      "lingkup": [
-        "Sesi UAT bersama key user, defect log, perbaikan, dan retest",
-        "Quality Release Checklist dan sign-off formal sebelum go-live",
-        "Penetration Test: scope & RoE, recon, OWASP Top 10/CVE/dependency scan, manual pentest, laporan severity",
-        "Perbaikan seluruh temuan Critical/High sebelum go-live"
-      ],
       "fitur": [
         [
-          "LP-7",
           "UAT",
-          "Defect log, Quality Release Checklist, sign-off"
+          "Sesi bersama key user, defect log, perbaikan, dan retest"
         ],
         [
-          "NF-05",
           "Penetration Test",
-          "Vulnerability assessment dan manual pentest"
+          "Scope & RoE, recon, OWASP Top 10/CVE/dependency scan, manual pentest, laporan severity"
+        ],
+        [
+          "Perbaikan & sign-off",
+          "Seluruh temuan Critical/High diperbaiki, Quality Release Checklist, dan sign-off formal"
         ]
       ],
       "alokasi": {
@@ -345,22 +321,22 @@
       "singkat": "Go-Live",
       "mulai": "2027-05-01",
       "bulan": 1,
-      "lingkup": [
-        "Instalasi aplikasi di server on-premise Klien",
-        "Retest keamanan atas perbaikan temuan Penetration Test",
-        "Functional training dan key user training (train the trainer)",
-        "Design & Build Report serta serah terima source code dan dokumentasi"
-      ],
       "fitur": [
         [
-          "LP-8",
           "Go-live",
-          "Deployment ke Production on-premise"
+          "Instalasi aplikasi di server Production on-premise Klien"
         ],
         [
-          "LP-9",
+          "Retest keamanan",
+          "Pengujian ulang atas perbaikan temuan Penetration Test"
+        ],
+        [
           "Pelatihan",
-          "Functional dan key user training"
+          "Functional training dan key user training (train the trainer)"
+        ],
+        [
+          "Serah terima",
+          "Design & Build Report, source code, dan dokumentasi"
         ]
       ],
       "alokasi": {
@@ -378,16 +354,18 @@
       "singkat": "Hypercare",
       "mulai": "2027-06-01",
       "bulan": 3,
-      "lingkup": [
-        "Pendampingan intensif pasca go-live dan perbaikan cepat",
-        "Pemantauan kualitas data harian",
-        "Kunjungan tim ke lokasi Klien sesuai Perjalanan Dinas pada Rincian Biaya"
-      ],
       "fitur": [
         [
-          "LP-10",
-          "Hypercare",
-          "Pendampingan dan perbaikan cepat pasca go-live"
+          "Pendampingan pasca go-live",
+          "Pendampingan intensif dan perbaikan cepat"
+        ],
+        [
+          "Pemantauan data",
+          "Pemantauan kualitas data harian"
+        ],
+        [
+          "Kunjungan lokasi",
+          "Sesuai Perjalanan Dinas pada Rincian Biaya"
         ]
       ],
       "alokasi": {
@@ -403,17 +381,14 @@
       "singkat": "Annual Support",
       "mulai": "2027-09-01",
       "bulan": 12,
-      "lingkup": [
-        "Memantau performa sistem secara rutin",
-        "Menangani bug atau error setelah sistem berjalan",
-        "Patching dan update keamanan berkala",
-        "Support helpdesk dan laporan periodik"
-      ],
       "fitur": [
         [
-          "LP-11",
-          "Annual Support",
-          "Paket Maintenance Senior Engineer 4 jam/hari selama 12 bulan: pemeliharaan, patching, dan helpdesk"
+          "Pemeliharaan",
+          "Memantau performa, menangani bug, patching, dan update keamanan berkala"
+        ],
+        [
+          "Dukungan",
+          "Helpdesk dan laporan periodik"
         ]
       ],
       "maintenance_jam": 4,
