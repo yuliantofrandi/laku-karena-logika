@@ -224,9 +224,10 @@ def penawaran(d, fase, kick, items, travel, termin, total):
 </table>
 <p class="note" style="color:var(--muted)">{cat}Urutan fitur dapat disesuaikan dengan prioritas Klien selama total alokasi tim pada fase tersebut tetap.</p>
 '''
-    # Komposisi tim & peran
+    # Tim & peran (subjudul pembuka Rincian Biaya)
+    sj = lambda t, atas: f'<h3 style="font-size:10.5pt;margin:{atas}mm 0 2mm;break-after:avoid">{t}</h3>'
     kom = "".join(f'<tr><td>{e(p["nama"])}</td><td>{LABEL_LEVEL[p["level"]]} · {p["skema"]}</td><td class="c">{frac(p["maks"])}</td><td>{e(p["peran"])}</td></tr>' for p in d["posisi"])
-    h += f'''<h2><i>#</i>Komposisi Tim &amp; Peran</h2>
+    tim_html = f'''{sj("Tim &amp; Peran", 0)}
 <table style="break-inside:auto">
   <thead><tr><th>Posisi</th><th>Level &amp; Skema</th><th class="c">Alokasi Maks.</th><th>Peran</th></tr></thead>
   <tbody>{kom}</tbody>
@@ -267,6 +268,7 @@ def penawaran(d, fase, kick, items, travel, termin, total):
 </table>
 '''
     h += f'''<h2><i>#</i>Rincian Biaya</h2>
+{tim_html}{sj("Biaya per Fase", 5)}
 <table class="cost">
   <thead><tr><th>Posisi / Item</th><th class="r">Tarif/Bulan</th><th class="c">Orang</th><th class="c">Bulan</th><th class="r">Total</th></tr></thead>
   {body}

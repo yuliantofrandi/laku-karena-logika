@@ -1,6 +1,6 @@
 ---
 name: proposal-dedicated-project
-description: Membuat DUA PDF penawaran Venturo model DEDICATED PROJECT — turunan proposal-dedicated (tim per fase, tarif Long Term/Short Term, Engineering Kick-off, termin per bulan) yang sedang dimodifikasi pemilik — (1) Penawaran Layanan yang sudah memuat diagram Alur Sistem, lingkup pekerjaan & timeline dengan daftar fitur per fase, komposisi tim, rincian biaya dengan komponen tarif per orang, pembayaran, batasan & asumsi, dan form persetujuan dengan tanda tangan+stempel dan paraf CEO (tanpa Lampiran terpisah), dan (2) Service Agreement — dibangun lewat generator scripts/build.py dari satu file data. Pakai HANYA saat pengguna menyebut "proposal-dedicated-project", "dedicated project", atau "penawaran dedicated project". Penawaran Dedicated Team biasa tetap pakai proposal-dedicated.
+description: Membuat DUA PDF penawaran Venturo model DEDICATED PROJECT — turunan proposal-dedicated (tim per fase, tarif Long Term/Short Term, Engineering Kick-off, termin per bulan) yang sedang dimodifikasi pemilik — (1) Penawaran Layanan yang sudah memuat diagram Alur Sistem, lingkup pekerjaan & timeline dengan daftar fitur per fase, rincian biaya dengan tim & peran serta komponen tarif per orang, pembayaran, batasan & asumsi, dan form persetujuan dengan tanda tangan+stempel dan paraf CEO (tanpa Lampiran terpisah), dan (2) Service Agreement — dibangun lewat generator scripts/build.py dari satu file data. Pakai HANYA saat pengguna menyebut "proposal-dedicated-project", "dedicated project", atau "penawaran dedicated project". Penawaran Dedicated Team biasa tetap pakai proposal-dedicated.
 ---
 
 # Penawaran Dedicated Project dari Brief → 2 PDF
@@ -105,13 +105,12 @@ Pola fase standar: 1 Requirement Analysis & System Design · 2 Fondasi Data & Pl
 **Penawaran** (satu dokumen; nomor bagian diberikan otomatis berurutan):
 1. **Alur Sistem** — diagram swimlane dari `alur` (wajib, dicek build.py), muat di halaman 1 setelah hero; aturan di bawah.
 2. **Lingkup Pekerjaan & Timeline** (mulai halaman baru) — satu tabel: baris judul tiap fase (nama fase | periode, durasi, orang) lalu daftar Fitur / Pekerjaan | Keterangan; catatan urutan fitur di bawahnya.
-3. **Komposisi Tim & Peran** — Posisi | Level & Skema | Alokasi Maks. | Peran.
-4. **Rincian Biaya** — satu tabel Posisi | Tarif/Bulan | Orang | Bulan | Total; grup Engineering Kick-off → Fase 1…n → Perjalanan Dinas → **Server** (bila ada) → **Total Investasi**; kotak **Satuan**; [Layanan Berlangganan Bulanan bila Venturo Cloud]; subjudul **Komponen Tarif per Orang** (`tampilkan_semua_tarif: false` menyembunyikan level yang tidak dipakai) + tabel Paket Maintenance bila ada; **satu** kotak "Sudah termasuk dalam biaya".
-5. **Pembayaran** — kalimat pajak baku, Kick-off sebagai Down Payment, tagihan akhir bulan + H+14, tabel termin per bulan kalender, **Total Pembayaran**.
-6. **Batasan & Asumsi** — subjudul "Belum termasuk dalam harga" (`batasan`: spesifik brief + server + perjalanan + lembur + perubahan scope/timeline) dan "Asumsi" (`asumsi`: komposisi dapat disesuaikan, Kick-off proporsional bila ada, asumsi dari data).
-7. **Persetujuan** — boleh pindah utuh ke halaman berikutnya asal tidak terpotong.
+3. **Rincian Biaya** — dibuka subjudul **Tim & Peran** (Posisi | Level & Skema | Alokasi Maks. | Peran), lalu subjudul **Biaya per Fase**: satu tabel Posisi | Tarif/Bulan | Orang | Bulan | Total; grup Engineering Kick-off → Fase 1…n → Perjalanan Dinas → **Server** (bila ada) → **Total Investasi**; kotak **Satuan**; [Layanan Berlangganan Bulanan bila Venturo Cloud]; subjudul **Komponen Tarif per Orang** (`tampilkan_semua_tarif: false` menyembunyikan level yang tidak dipakai) + tabel Paket Maintenance bila ada; **satu** kotak "Sudah termasuk dalam biaya".
+4. **Pembayaran** — kalimat pajak baku, Kick-off sebagai Down Payment, tagihan akhir bulan + H+14, tabel termin per bulan kalender, **Total Pembayaran**.
+5. **Batasan & Asumsi** — subjudul "Belum termasuk dalam harga" (`batasan`: spesifik brief + server + perjalanan + lembur + perubahan scope/timeline) dan "Asumsi" (`asumsi`: komposisi dapat disesuaikan, Kick-off proporsional bila ada, asumsi dari data).
+6. **Persetujuan** — boleh pindah utuh ke halaman berikutnya asal tidak terpotong.
 
-**Satu informasi satu tempat**: jangan menulis ulang di bagian lain apa yang sudah ada — jumlah orang per fase di Lingkup, skema Long/Short Term di Komposisi Tim, urutan fitur di catatan Lingkup. Teks data tidak boleh merujuk bagian lama ("Rencana Kerja & Fitur per Fase", "Komponen Biaya per Orang", "Lampiran Rincian Biaya") — dicek build.py.
+**Satu informasi satu tempat**: jangan menulis ulang di bagian lain apa yang sudah ada — jumlah orang per fase di Lingkup, skema Long/Short Term di Tim & Peran (Rincian Biaya), urutan fitur di catatan Lingkup. Teks data tidak boleh merujuk bagian lama ("Rencana Kerja & Fitur per Fase", "Komponen Biaya per Orang", "Lampiran Rincian Biaya") — dicek build.py.
 
 **Aturan Alur Sistem** (sama dengan proposal-managed; sebelum melihat biaya, klien harus paham dulu alur software yang akan dibangun):
 - `alur = {judul, pengantar, lajur, langkah, catatan}`.
