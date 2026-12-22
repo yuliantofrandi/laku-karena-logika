@@ -1,16 +1,16 @@
 ---
 name: proposal-dedicated
-description: "Membuat TIGA PDF penawaran Venturo model DEDICATED TEAM untuk klien yang membeli TENAGA — yang penting posisi, jumlah orang, dan berapa lama (outsourcing, man power, hire programmer) — (1) Penawaran Layanan Dedicated Team + form persetujuan dengan tanda tangan+stempel dan paraf CEO, berisi Tim & Periode (keahlian per posisi, jumlah orang, periode), Rincian Biaya per posisi, Pembayaran per bulan, Batasan, dan Persetujuan, (2) Lampiran Rincian Biaya (alur kerja sama, komponen biaya per orang, rencana kerja per fase bila ada brief), dan (3) Service Agreement Dedicated Team — tarif Long Term/Short Term + Engineering Kick-off, Paket Maintenance opsional di luar total, dibangun lewat generator scripts/build.py dari satu file data. Pakai saat diminta 'penawaran dedicated team', 'proposal dedicated', 'penawaran man power', 'hire programmer/tim dari Venturo', 'outsourcing tim/partner', 'respons RFI/tender', atau revisinya: 'kasih diskon', 'ubah DP', 'tambah orang', 'ubah durasi', 'revisi penawaran dedicated', 'ubah rate card'. Proyek yang dijual per fase/fitur pakai proposal-dedicated-project; kuota fitur bulanan pakai proposal-managed; programmer yang bekerja di kantor klien pakai proposal-onsite."
+description: "Membuat PDF penawaran Venturo model DEDICATED TEAM untuk klien yang membeli TENAGA — yang penting posisi, jumlah orang, dan berapa lama (outsourcing, man power, hire programmer) — (1) Penawaran Layanan Dedicated Team + form persetujuan dengan tanda tangan+stempel dan paraf CEO, berisi Tim & Periode (keahlian per posisi, jumlah orang, periode), Rincian Biaya per posisi, tarif lembur, komponen biaya per orang, Pembayaran per bulan, Batasan, dan Persetujuan, (2) Service Agreement Dedicated Team, dan (3) OPSIONAL bila klien sudah punya brief project: Lampiran Timeline Pengerjaan (diagram Alur Sistem, fase, lingkup & timeline, fitur per fase) — tarif Long Term/Short Term + Engineering Kick-off, Paket Maintenance opsional di luar total, dibangun lewat generator scripts/build.py dari satu file data. Pakai saat diminta 'penawaran dedicated team', 'proposal dedicated', 'penawaran man power', 'hire programmer/tim dari Venturo', 'outsourcing tim/partner', 'respons RFI/tender', atau revisinya: 'kasih diskon', 'ubah DP', 'tambah orang', 'ubah durasi', 'buat lampiran timeline', 'revisi penawaran dedicated', 'ubah rate card'. Proyek yang dijual per fase/fitur pakai proposal-dedicated-project; kuota fitur bulanan pakai proposal-managed; programmer yang bekerja di kantor klien pakai proposal-onsite."
 ---
 
-# Penawaran Dedicated Team → 3 PDF
+# Penawaran Dedicated Team → 2 PDF + 1 lampiran opsional
 
-Klien model ini membeli **orang**, bukan proyek. Penawaran harus langsung menjawab: **siapa, berapa orang, berapa lama, berapa biayanya**. Fase pekerjaan bukan bagian penawaran; bila klien punya brief, fase cukup di Lampiran.
+Klien model ini membeli **orang**, bukan proyek. Penawaran harus langsung menjawab: **siapa, berapa orang, berapa lama, berapa biayanya**. Fase pekerjaan bukan bagian penawaran; bila klien punya brief, alur dan fase masuk ke lampiran terpisah.
 
-Tiga PDF, satu nomor dokumen dan satu nomor revisi:
-1. **Penawaran Layanan Dedicated Team**: penawaran sekaligus form persetujuan.
-2. **Lampiran Rincian Biaya**: alur kerja sama, komponen biaya per orang, rencana kerja per fase (opsional), asumsi.
-3. **Service Agreement Dedicated Team**: perjanjian induk 23 pasal.
+Satu nomor dokumen dan satu nomor revisi:
+1. **Penawaran Layanan Dedicated Team** (selalu): penawaran sekaligus form persetujuan, sudah memuat seluruh biaya.
+2. **Service Agreement Dedicated Team** (selalu): perjanjian induk 23 pasal.
+3. **Lampiran Timeline Pengerjaan** (opsional): alur sistem dan fase pengerjaan, **hanya bila klien sudah punya brief project**. Bila tidak jelas, tanyakan sekali: "Apakah klien sudah punya brief project?"
 
 **Format fase (lama)**: `references/format-fase.md`. Baca hanya untuk merevisi penawaran lama (data memakai `fase` + `alokasi`) atau RFI/tender yang meminta rincian per tahap (deteksi dan struktur responsnya ada di bagian 7 file itu). build.py mengenali format dari datanya.
 
@@ -21,8 +21,8 @@ Tiga PDF, satu nomor dokumen dan satu nomor revisi:
 - Cek `python3 -c "import playwright"` dan `command -v pdftoppm`. Bila kurang, minta izin sebelum memasang (`python3 -m pip install playwright`, `python3 -m playwright install chromium`, `brew install poppler`).
 - **Jangan jalankan skrip dengan `python3 -I`** (Playwright di user site-packages tidak terbaca).
 - Folder hasil: yang disebut pengguna, atau `penawaran/` di working directory (`<output>`); HTML di `<output>/src`.
-- `scripts/build.py <data.json> <output>/src` membangun `penawaran.html`, `lampiran.html`, `sla.html` dan memeriksa Total Investasi = Σ termin. `scripts/render.py <html> <out.pdf> "<No. dokumen>" ["<prefix footer>"]` mencetak PDF.
-- Revisi = ubah data → build → render ulang ketiganya. Jangan mengedit HTML hasil build.
+- `scripts/build.py <data.json> <output>/src` membangun `penawaran.html`, `sla.html`, dan `lampiran.html` (hanya bila ada `rencana`), serta memeriksa Total Investasi = Σ termin. `scripts/render.py <html> <out.pdf> "<No. dokumen>" ["<prefix footer>"]` mencetak PDF.
+- Revisi = ubah data → build → render ulang semuanya. Jangan mengedit HTML hasil build.
 
 ## 1. Data yang dibutuhkan
 Tanyakan **sekali** di awal, hanya yang belum ada: posisi dan jumlah orang, durasi, tech stack/keahlian, penerima dan alamat klien.
@@ -60,31 +60,35 @@ Tanyakan **sekali** di awal, hanya yang belum ada: posisi dan jumlah orang, dura
 - **Server**: default disediakan Klien. Venturo Cloud (`references/venturo-cloud.md`) hanya bila klien membutuhkannya.
 
 ## 4. Struktur dokumen (dibangun build.py)
-**Penawaran:** Hero → 1 Tim & Periode (Posisi & Keahlian | Jumlah | Periode) → 2 Rincian Biaya (Engineering Kick-off, Biaya Tim, Total Investasi; "Sudah termasuk dalam biaya"; Tarif Lembur; Layanan Lanjutan opsional) → 3 Pembayaran → 4 Batasan → 5 Persetujuan.
+**Penawaran:** Hero → 1 Tim & Periode (Posisi & Keahlian | Jumlah | Periode) → 2 Rincian Biaya (Engineering Kick-off, Biaya Tim, Total Investasi; "Sudah termasuk dalam biaya"; Tarif Lembur; Layanan Lanjutan opsional; Komponen Biaya per Orang) → 3 Pembayaran → 4 Batasan → 5 Persetujuan.
 
-**Lampiran** (file tetap `…-Lampiran-Rincian-Biaya.pdf`): 1 Alur Kerja Sama → 2 Komponen Biaya per Orang (seluruh pricelist + Paket Maintenance) → [Rencana Kerja per Fase] → Asumsi & Catatan.
-- **Alur Kerja Sama** memakai alur baku; isi `alur` hanya bila cara kerjanya berbeda (format sama dengan `assets/contoh-data-fase.json`).
-- **`rencana`** diisi **hanya bila klien punya brief**: `[{nama, periode_teks, pekerjaan: [[judul, keterangan], …]}]`. Tanpa brief, hapus field ini; jangan mengarang fase.
+**Lampiran Timeline Pengerjaan** (`…-Lampiran-Timeline-Pengerjaan.pdf`, terbentuk bila `rencana` diisi): 1 Alur Sistem → 2 Lingkup Pekerjaan & Timeline (diagram batang per bulan + tabel fase) → 3 Fitur per Fase (bila `fitur` diisi) → Asumsi & Catatan. Tanpa biaya.
+- **`alur`** (wajib bila ada `rencana`): alur software dari brief, bukan alur kerja sama. `{judul, pengantar, lajur, langkah, catatan}`: 2–4 `lajur` (pengguna → sistem yang dibangun `"sistem": true` → pihak ketiga `"eksternal": true`), 5–9 `langkah` `{lajur, judul 2–4 kata, ket ≤ 10 kata, label, baris_sama, utama}`. Bahasa klien, bukan teknis. Aturan lengkap: "Aturan Alur Sistem" di `references/format-fase.md`.
+- **`rencana`**: `[{nama, mulai, bulan, lingkup: […], fitur: [[kode, judul, ringkasan], …]}]`. Mulai tanggal 1/8/16/23, durasi kelipatan ¼ bulan, boleh tumpang tindih, harus di dalam periode tim (dicek build.py). `periode_teks`/`durasi_teks` untuk mengikuti tulisan jadwal klien.
+- Pola fase umum: Requirement & Desain → Pengembangan → Pengujian & UAT → Go-Live & Serah Terima. Nama fase dan kode fitur mengikuti brief klien bila ada (F-xx, NF-xx); pekerjaan tanpa kode diberi LP-n.
+- Periksa apakah jumlah orang × periode realistis untuk lingkup di brief; bila tidak, laporkan ke pemilik.
 
 **Batasan** (`batasan`): sebutkan peran yang tidak ditawarkan (mis. PM, BA, QA) dan layanan pihak ketiga. Server, lembur, serta penambahan/pengurangan orang dan perpanjangan ditambahkan otomatis.
 
-**Service Agreement**: Pasal 3 otomatis berdasar posisi, jumlah orang, dan periode kerja. Perubahan pasal lain dikonfirmasi ke pengguna.
+**Service Agreement**: Pasal 3 otomatis berdasar posisi, jumlah orang, dan periode kerja, dan merujuk Lampiran Timeline Pengerjaan bila ada. Perubahan pasal lain dikonfirmasi ke pengguna.
 
 ## 5. Langkah kerja
-1. Salin `assets/contoh-data.json` → isi klien, posisi, batasan, `cek_tidak_boleh_ada` (nama klien contoh, "Pimpinan").
+1. Salin `assets/contoh-data.json` → isi klien, posisi, batasan, `alur` + `rencana` (hapus keduanya bila tanpa brief), `cek_tidak_boleh_ada` (nama klien contoh, "Pimpinan").
 2. `python3 <folder skill ini>/scripts/build.py data.json <output>/src`; perbaiki data bila ada assert yang gagal.
 3. Render:
 ```bash
 python3 <folder skill ini>/scripts/render.py <output>/src/penawaran.html "<output>/VEN-<Kode>-<Tahun>-<Rev>.pdf" "VEN/<Kode>/<Tahun>/<Rev>"
-python3 <folder skill ini>/scripts/render.py <output>/src/lampiran.html  "<output>/VEN-<Kode>-<Tahun>-<Rev>-Lampiran-Rincian-Biaya.pdf" "VEN/<Kode>/<Tahun>/<Rev>" "Lampiran Rincian Biaya"
 python3 <folder skill ini>/scripts/render.py <output>/src/sla.html       "<output>/VEN-<Kode>-<Tahun>-<Rev>-Service-Agreement.pdf" "VEN/<Kode>/<Tahun>/<Rev>" "Service Agreement"
+# hanya bila ada brief (lampiran.html terbentuk):
+python3 <folder skill ini>/scripts/render.py <output>/src/lampiran.html  "<output>/VEN-<Kode>-<Tahun>-<Rev>-Lampiran-Timeline-Pengerjaan.pdf" "VEN/<Kode>/<Tahun>/<Rev>" "Lampiran Timeline Pengerjaan"
 ```
 4. Verifikasi: `mkdir -p <output>/preview && pdftoppm -r 60 -png <pdf> <output>/preview/<nama>`, lalu lihat setiap halaman: tabel biaya utuh, tanpa halaman hampir kosong, TTD/paraf tampil, nomor dokumen konsisten.
-5. Kirim 3 PDF. Laporan: posisi × orang × bulan, Kick-off, **Total Investasi**, tarif lembur, maintenance opsional, dan asumsi yang perlu dicek pemilik.
+5. Kirim semua PDF. Laporan: ada/tidaknya lampiran, posisi × orang × bulan, Kick-off, **Total Investasi**, tarif lembur, maintenance opsional, dan asumsi yang perlu dicek pemilik.
 6. Unggah & pesan WhatsApp: skill `proposal-upload`.
 
 ## Yang tidak boleh dilakukan
-- Menyusun Penawaran per fase, atau menulis fase yang tidak berasal dari brief klien.
+- Menyusun Penawaran per fase, atau membuat Lampiran Timeline tanpa brief klien.
+- Menulis biaya di Lampiran Timeline Pengerjaan (biaya hanya di Penawaran).
 - Memakai jabatan yang tidak ada di Venturo, atau harga di luar pricelist.
 - Memasukkan Paket Maintenance atau lembur ke Total Investasi.
 - Menampilkan diskon tanpa instruksi pemilik, atau menambahkan PPN.

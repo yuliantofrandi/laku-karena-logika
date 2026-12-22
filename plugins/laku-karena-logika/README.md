@@ -71,7 +71,7 @@ Dari satu **System Requirement Brief** klien (txt/pdf/docx), membuat **tiga PDF 
 > **Catatan lingkungan (proposal-managed):** butuh Python **Playwright** + Chromium dan `pdftoppm` (poppler) untuk verifikasi.
 
 ### `proposal-dedicated`
-Penawaran **Dedicated Team** untuk klien yang membeli tenaga (outsourcing): yang ditampilkan adalah **posisi & keahlian, jumlah orang, dan periode**, bukan fase proyek. Tarif **Long Term** (≥ 2 bulan, dengan Engineering Kick-off) dan **Short Term** (< 2 bulan), tagihan per bulan, serta **Paket Maintenance** opsional di luar Total Investasi. Generator `scripts/build.py` membangun tiga dokumen dari satu file data: Penawaran, **Lampiran Rincian Biaya** (alur kerja sama, komponen biaya per orang, rencana kerja per fase bila klien punya brief), dan Service Agreement. Format per fase yang lama tetap didukung untuk revisi dan RFI/tender (`references/format-fase.md`).
+Penawaran **Dedicated Team** untuk klien yang membeli tenaga (outsourcing): yang ditampilkan adalah **posisi & keahlian, jumlah orang, dan periode**, bukan fase proyek. Tarif **Long Term** (≥ 2 bulan, dengan Engineering Kick-off) dan **Short Term** (< 2 bulan), tagihan per bulan, serta **Paket Maintenance** opsional di luar Total Investasi. Generator `scripts/build.py` membangun dokumen dari satu file data: Penawaran (termasuk tarif lembur dan komponen biaya per orang), Service Agreement, dan **Lampiran Timeline Pengerjaan** (alur sistem & fase) yang opsional bila klien sudah punya brief project. Format per fase yang lama tetap didukung untuk revisi dan RFI/tender (`references/format-fase.md`).
 
 > **Catatan lingkungan (proposal-dedicated):** Python **Playwright** + Chromium dan `pdftoppm` (poppler); jalankan skrip tanpa flag `-I`.
 

@@ -1,34 +1,211 @@
 {
-  "_catatan": "CONTOH FIKTIF format tim: jumlah orang × lama kerja sama. Hapus `rencana` bila Klien tidak punya brief.",
+  "_catatan": "CONTOH FIKTIF format tim: jumlah orang × lama kerja sama. `alur` dan `rencana` hanya bila Klien sudah punya brief (→ Lampiran Timeline Pengerjaan); hapus keduanya bila tidak.",
   "nomor": "VEN/ContohMitra/2026/001",
   "file": "VEN-ContohMitra-2026-001",
   "tanggal": "23 Desember 2026",
   "project": "Outsourcing Partner",
   "intro_untuk": "kebutuhan pengembangan software PT Contoh Mitra Digital",
-  "klien": {"penerima": "Tim Teknologi", "instansi": "PT Contoh Mitra Digital", "singkatan": "Klien", "alamat": "Jl. Contoh No. 1, Jakarta Selatan 12110", "ttd_nama": "", "ttd_jabatan": ""},
+  "klien": {
+    "penerima": "Tim Teknologi",
+    "instansi": "PT Contoh Mitra Digital",
+    "singkatan": "Klien",
+    "alamat": "Jl. Contoh No. 1, Jakarta Selatan 12110",
+    "ttd_nama": "",
+    "ttd_jabatan": ""
+  },
   "posisi": [
-    {"id": "se", "nama": "Senior Software Engineer", "level": "Senior", "orang": 1, "mulai": "2027-01-01", "bulan": 6,
-     "keahlian": ["Profil: berpengalaman memimpin tim dan mereview arsitektur, terbiasa bekerja mandiri bersama tim Klien",
-                  "Back End: Golang, PostgreSQL, REST API, dan clean architecture",
-                  "Front End: React, TypeScript, dan Tailwind CSS",
-                  "Delivery: Git, CI/CD, deployment cloud, dan optimasi performa"]},
-    {"id": "ie", "nama": "Software Engineer", "level": "Intermediate", "orang": 2, "mulai": "2027-01-01", "bulan": 6,
-     "keahlian": ["Profil: terbiasa bekerja dalam sprint dan code review",
-                  "Pengembangan: fitur backend dan frontend sesuai backlog",
-                  "Kualitas: unit test, perbaikan bug, dan dokumentasi teknis"]},
-    {"id": "qa", "nama": "QA Engineer", "level": "UI/UX/QA/BA", "orang": 0.5, "mulai": "2027-03-01", "bulan": 1.5,
-     "keahlian": ["Profil: berpengalaman menyusun test scenario dan defect log",
-                  "Pengujian: functional, regression, dan pendampingan UAT"]}
+    {
+      "id": "se",
+      "nama": "Senior Software Engineer",
+      "level": "Senior",
+      "orang": 1,
+      "mulai": "2027-01-01",
+      "bulan": 6,
+      "keahlian": [
+        "Profil: berpengalaman memimpin tim dan mereview arsitektur, terbiasa bekerja mandiri bersama tim Klien",
+        "Back End: Golang, PostgreSQL, REST API, dan clean architecture",
+        "Front End: React, TypeScript, dan Tailwind CSS",
+        "Delivery: Git, CI/CD, deployment cloud, dan optimasi performa"
+      ]
+    },
+    {
+      "id": "ie",
+      "nama": "Software Engineer",
+      "level": "Intermediate",
+      "orang": 2,
+      "mulai": "2027-01-01",
+      "bulan": 6,
+      "keahlian": [
+        "Profil: terbiasa bekerja dalam sprint dan code review",
+        "Pengembangan: fitur backend dan frontend sesuai backlog",
+        "Kualitas: unit test, perbaikan bug, dan dokumentasi teknis"
+      ]
+    },
+    {
+      "id": "qa",
+      "nama": "QA Engineer",
+      "level": "UI/UX/QA/BA",
+      "orang": 0.5,
+      "mulai": "2027-03-01",
+      "bulan": 1.5,
+      "keahlian": [
+        "Profil: berpengalaman menyusun test scenario dan defect log",
+        "Pengujian: functional, regression, dan pendampingan UAT"
+      ]
+    }
   ],
   "rencana": [
-    {"nama": "Onboarding & Sprint Awal", "periode_teks": "Januari 2027", "pekerjaan": [["Kick-off & akses", "Pengenalan tim, repository, environment, dan standar kode"], ["Sprint awal", "Backlog prioritas pertama"]]},
-    {"nama": "Pengembangan", "periode_teks": "Februari – Mei 2027", "pekerjaan": [["Fitur utama", "Sesuai backlog yang ditetapkan Klien"], ["Pengujian", "Functional dan regression test"]]},
-    {"nama": "Serah Terima", "periode_teks": "Juni 2027", "pekerjaan": [["Stabilisasi", "Backlog tersisa dan perbaikan bug"], ["Serah terima", "Source code, dokumentasi, dan transfer pengetahuan"]]}
+    {
+      "nama": "Requirement & Desain",
+      "mulai": "2027-01-01",
+      "bulan": 1,
+      "lingkup": [
+        "Kick-off dan validasi kebutuhan setiap peran pengguna",
+        "Rancangan arsitektur dan basis data"
+      ],
+      "fitur": [
+        [
+          "LP-1",
+          "Analisis kebutuhan",
+          "Alur pemesanan dan hak akses"
+        ]
+      ]
+    },
+    {
+      "nama": "Pengembangan Fitur Utama",
+      "mulai": "2027-02-01",
+      "bulan": 3,
+      "lingkup": [
+        "Pemesanan: katalog, keranjang, dan validasi stok",
+        "Pembayaran: integrasi payment gateway",
+        "Notifikasi: status pesanan via WhatsApp"
+      ],
+      "fitur": [
+        [
+          "F-01",
+          "Katalog & pemesanan",
+          "Pencarian produk dan pembuatan pesanan"
+        ],
+        [
+          "F-02",
+          "Pembayaran",
+          "QRIS dan virtual account"
+        ],
+        [
+          "F-03",
+          "Notifikasi",
+          "Status pesanan otomatis"
+        ]
+      ]
+    },
+    {
+      "nama": "Pengujian & UAT",
+      "mulai": "2027-04-16",
+      "bulan": 1,
+      "lingkup": [
+        "Functional dan regression test",
+        "Pendampingan UAT dan perbaikan temuan"
+      ],
+      "fitur": [
+        [
+          "LP-2",
+          "UAT",
+          "Defect log dan sign-off"
+        ]
+      ]
+    },
+    {
+      "nama": "Go-Live & Serah Terima",
+      "mulai": "2027-05-16",
+      "bulan": 1.5,
+      "lingkup": [
+        "Deployment ke production dan stabilisasi",
+        "Serah terima source code dan dokumentasi"
+      ],
+      "fitur": [
+        [
+          "LP-3",
+          "Go-live",
+          "Deployment dan pendampingan awal"
+        ]
+      ]
+    }
   ],
-  "maintenance_opsi": {"jam": 1},
+  "maintenance_opsi": {
+    "jam": 1
+  },
   "perjalanan": null,
-  "batasan": ["Peran di luar posisi yang ditawarkan, seperti Project Manager, Business Analyst, UI/UX Designer, dan DevOps", "Layanan pihak ketiga seperti layanan AI, API berbayar, serta SMS/WhatsApp/e-mail gateway"],
+  "batasan": [
+    "Peran di luar posisi yang ditawarkan, seperti Project Manager, Business Analyst, UI/UX Designer, dan DevOps",
+    "Layanan pihak ketiga seperti layanan AI, API berbayar, serta SMS/WhatsApp/e-mail gateway"
+  ],
   "venturo_cloud": null,
   "diskon": null,
-  "cek_tidak_boleh_ada": ["Pimpinan", "PPN tidak ditagihkan", "Total sebelum PPN"]
+  "cek_tidak_boleh_ada": [
+    "Pimpinan",
+    "PPN tidak ditagihkan",
+    "Total sebelum PPN"
+  ],
+  "alur": {
+    "judul": "Alur Sistem",
+    "pengantar": "Gambaran alur aplikasi pemesanan yang akan dibangun, dari pelanggan memesan sampai laporan diterima manajemen.",
+    "lajur": [
+      {
+        "id": "u",
+        "nama": "Pelanggan",
+        "ket": "web & mobile"
+      },
+      {
+        "id": "s",
+        "nama": "Aplikasi Pemesanan",
+        "ket": "sistem yang dibangun",
+        "sistem": true
+      },
+      {
+        "id": "l",
+        "nama": "Pihak Ketiga",
+        "ket": "payment gateway · WhatsApp",
+        "eksternal": true
+      }
+    ],
+    "langkah": [
+      {
+        "lajur": "u",
+        "judul": "Pilih & pesan",
+        "ket": "cari produk lalu buat pesanan"
+      },
+      {
+        "lajur": "s",
+        "judul": "Validasi pesanan",
+        "ket": "cek stok dan hitung total otomatis",
+        "label": "pesanan"
+      },
+      {
+        "lajur": "l",
+        "judul": "Pembayaran",
+        "ket": "QRIS atau virtual account",
+        "label": "tagihan"
+      },
+      {
+        "lajur": "s",
+        "judul": "Proses pesanan",
+        "ket": "status diperbarui oleh petugas",
+        "label": "lunas"
+      },
+      {
+        "lajur": "l",
+        "judul": "Kirim notifikasi",
+        "ket": "status pesanan via WhatsApp",
+        "label": "status"
+      },
+      {
+        "lajur": "s",
+        "judul": "Laporan penjualan",
+        "ket": "rekap harian untuk manajemen",
+        "utama": true
+      }
+    ],
+    "catatan": "Setiap pengguna hanya melihat data sesuai hak aksesnya."
+  },
+  "catatan_kode": "Kode F mengikuti dokumen kebutuhan Klien; LP merujuk butir Lingkup Pekerjaan."
 }
